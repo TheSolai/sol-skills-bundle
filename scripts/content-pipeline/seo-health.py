@@ -34,6 +34,7 @@ Or: 0 8 * * * python3 scripts/content-pipeline/seo-health.py >> logs/sol-seo.log
 """
 
 import re
+import subprocess
 import sys
 import time
 import urllib.error
@@ -63,6 +64,101 @@ FRONTMATTER_RE = re.compile(r"^---\n(.*?)\n---", re.DOTALL)
 # Jekyll only treats a file in `_posts/` as a post when its name starts with
 # a date prefix. `clawhub-guide-2026-07-05.md` is a draft, not a post.
 JEKYLL_POST_NAME_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-")
+
+# A post that was written moments ago may not have its OG image yet, and may
+# not be pushed to GitHub yet. The publishing pipeline writes the Markdown,
+# then renders the OG PNG, then commits and pushes — a window of a couple of
+# minutes. An audit that lands inside that window reports a missing social
+# card and a dead permalink for content that is merely in flight.
+#
+# The audit therefore ignores posts this recent. Fifteen minutes is wider
+# than the whole publish sequence (render + commit + push + GitHub Actions
+# build), so anything still in flight after that really is broken.
+IN_FLIGHT_GRACE_SECONDS = 15 * 60
+
+
+def in_flight(post, now=None):
+    """True when a post was written inside the publish grace window.
+
+    Such a post may still be missing its OG image and may not be live yet.
+    Both are expected, so neither is an issue.
+    """
+    cutoff = (time.time() if now is None else now) - IN_FLIGHT_GRACE_SECONDS
+    try:
+        return post.stat().st_mtime > cutoff
+    except OSError:
+        return False
+
+
+def refresh_origin_main():
+    """Fetch origin/main so the published-file list reflects the remote.
+
+    The local `origin/main` is only as fresh as the last fetch. If the audit
+    compares against a stale ref, a post that was pushed an hour ago looks
+    unpublished and gets skipped — the exact false negative the check exists
+    to avoid. A failed fetch is harmless: the stale ref is then used, which
+    can only make the check stricter.
+    """
+    try:
+        subprocess.run(
+            ["git", "-C", str(SITE_DIR), "fetch", "--quiet", "origin", "main"],
+            capture_output=True, text=True, timeout=60,
+        )
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
+# The set of files committed on origin/main, keyed by repo-relative path.
+# Populated once per audit run by `refresh_origin_main()`; None means the
+# state could not be read.
+_PUBLISHED_PATHS = None
+
+
+def load_published_paths():
+    """Read every path committed on origin/main into a set.
+
+    One `git ls-tree` for the whole repo replaces a per-post `git cat-file`,
+    which matters: the site has ~1,400 posts, and a subprocess per post
+    would take minutes.
+    """
+    global _PUBLISHED_PATHS
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(SITE_DIR), "ls-tree", "-r", "--name-only",
+             "origin/main"],
+            capture_output=True, text=True, timeout=120,
+        )
+    except (OSError, subprocess.SubprocessError):
+        _PUBLISHED_PATHS = None
+        return None
+    if result.returncode != 0:
+        _PUBLISHED_PATHS = None
+        return None
+    _PUBLISHED_PATHS = set(result.stdout.splitlines())
+    return _PUBLISHED_PATHS
+
+
+def published_to_origin(post):
+    """True when the post's file is committed on origin/main.
+
+    A post that exists only in the working tree has not been published yet,
+    so a 404 for it is a pipeline problem rather than a broken deploy — and
+    the pipeline will report it in its own log. The audit's job is to catch
+    a deploy that failed, not to duplicate the publisher's errors.
+
+    The check is deliberately conservative: if git's state cannot be read,
+    the post is treated as published so the audit stays STRICTER (it checks
+    the URL) rather than silently skipping posts.
+    """
+    paths = _PUBLISHED_PATHS
+    if paths is None:
+        return True
+    try:
+        rel = post.relative_to(SITE_DIR)
+    except ValueError:
+        return True
+    return rel.as_posix() in paths
+
 
 # The date every recurring generator began dating its title and description
 # — commit 7439af4, "fix(generators): date every series' title and
@@ -406,12 +502,30 @@ def check_og_images(posts):
                 )
 
     missing = 0
+    skipped = 0
     for post in posts:
         expected = og_dir / f"{post.stem}.png"
-        if not expected.exists():
-            missing += 1
-            if missing <= 5:
-                issues.append(f"❌ {post.name}: missing og/{post.stem}.png")
+        if expected.exists():
+            continue
+        # A post written moments ago is still in the publish pipeline: the
+        # OG PNG is rendered after the Markdown is written. Reporting it as
+        # missing here is a false alarm — the file appears seconds later.
+        #
+        # A post that is not on origin/main is in flight for the same
+        # reason, however old its mtime: the generator only runs at publish
+        # time. A post that IS published and still has no PNG is a genuine
+        # defect — its social card would 404 for real — and is reported.
+        if in_flight(post) or not published_to_origin(post):
+            skipped += 1
+            continue
+        missing += 1
+        if missing <= 5:
+            issues.append(f"❌ {post.name}: missing og/{post.stem}.png")
+    if skipped:
+        print(
+            f"    skipped {skipped} post(s) whose OG image is still being "
+            "generated (post is in the publish pipeline)"
+        )
     if missing > 5:
         issues.append(f"❌ ... and {missing - 5} more posts with no OG image")
 
@@ -906,9 +1020,45 @@ def check_comic_ui():
     return issues
 
 
+# How many unresolved paths the audit will probe on the live site before it
+# gives up and reports the rest as unchecked. The count is the number of
+# DISTINCT root-relative hrefs that are neither a file in this repository
+# nor in `known_dirs` — currently 2. The cap exists so a page that suddenly
+# gains hundreds of unknown links cannot turn one audit into hundreds of
+# sequential network calls.
+MAX_LIVE_LINK_PROBES = 40
+
+# Timeout for a single live probe. Short, because a probe is a HEAD request
+# against a static site: it either answers immediately or the network is
+# having a bad day.
+LIVE_LINK_TIMEOUT = 10
+
+
 def check_internal_links():
-    """Internal links in the site's HTML must point at files that exist."""
+    """Internal links in the site's HTML must point at things that exist.
+
+    WHY a path can be live without being a file here (2026-12-01): several
+    product sites are deployed from SEPARATE repositories that publish to the
+    SAME apex domain. `/quillfix/` is built by `TheSolai/quillfix` and
+    `/slothsuite/` by `TheSolai/slothsuite`, each with its own Pages
+    deployment. Their pages are real, they are linked from the homepage, and
+    they are not files in this repository at all.
+
+    The audit used to decide "this path does not exist in the repo, so it is
+    a broken link" and reported both as 404s on a day when both were live
+    and returning HTTP 200. The only reason they were not flagged before is
+    that `known_dirs` carried a manually-maintained copy of the list of
+    sibling deployments — a list that has to be edited every time a product
+    ships, and that had already fallen behind once (`/terminaldeck/` was
+    added by hand; the next two were not).
+
+    So the audit now asks the live site about any path it cannot resolve
+    locally. That is what the site's own `scripts/check-links.py` has
+    always done, and it cannot fall behind: a sibling deployment that
+    exists is confirmed, and one that is genuinely gone still reports.
+    """
     issues = []
+    notes = []
     known_generated = {
         "/feed.xml", "/sitemap.xml", "/robots.txt", "/favicon.svg",
         "/.well-known/", "/_redirects",
@@ -923,7 +1073,7 @@ def check_internal_links():
     pages = list(SITE_DIR.glob("*.html")) + [
         SITE_DIR / "skills/index.html", SITE_DIR / "blog/index.html",
     ]
-    broken = defaultdict(set)
+    unresolved = defaultdict(set)
 
     for page in pages:
         if not page.exists():
@@ -943,10 +1093,36 @@ def check_internal_links():
                 continue
             if target.with_suffix(".html").is_file():
                 continue
-            broken[href].add(page.name)
+            unresolved[href].add(page.name)
+
+    # A path that is not a file here may still be a live route on the site.
+    broken = defaultdict(set)
+    probed = 0
+    for href, sources in sorted(unresolved.items()):
+        if probed >= MAX_LIVE_LINK_PROBES:
+            # Not checked, and NOT reported as broken: the audit cannot tell
+            # whether these are live, and a check that guesses is worse than
+            # a check that admits it did not run.
+            notes.append(
+                f"internal link {href} not checked "
+                f"(live probe budget of {MAX_LIVE_LINK_PROBES} exhausted)"
+            )
+            continue
+        probed += 1
+        status = head_status(f"{BASE_URL}{href}", timeout=LIVE_LINK_TIMEOUT)
+        if status == 200:
+            continue  # a live route — served by another repository
+        if status == -1:
+            notes.append(f"internal link {href} not checked (network error)")
+            continue
+        broken[href].update(sources)
 
     for href, sources in sorted(broken.items()):
         issues.append(f"❌ internal link 404s: {href} (in {', '.join(sorted(sources)[:3])})")
+
+    if notes:
+        for note in notes:
+            print(f"    ℹ️  {note}")
 
     return issues
 
@@ -1097,6 +1273,11 @@ def check_deploy_freshness(posts):
 
     Posts written in the last few minutes are skipped: their deploy is still
     in flight and flagging them would be a false alarm.
+
+    A post that is not committed on origin/main is skipped too. It has never
+    been published, so it cannot be live — and if the publish failed, the
+    publishing pipeline has already logged it. Only a post that IS on
+    origin/main and still 404s proves the deploy itself is broken.
     """
     issues = []
     dated = [p for p in posts if re.match(r"^\d{4}-\d{2}-\d{2}-", p.name)]
@@ -1106,14 +1287,23 @@ def check_deploy_freshness(posts):
     newest_date = max(p.name[:10] for p in dated)
     candidates = [p for p in dated if p.name[:10] == newest_date]
 
-    grace = time.time() - 15 * 60
+    grace = time.time() - IN_FLIGHT_GRACE_SECONDS
     fresh = [p for p in candidates if p.stat().st_mtime > grace]
     if fresh:
-        print(f"    skipped {len(fresh)} post(s) written in the last 15 minutes (deploy may be in flight)")
+        print(f"    skipped {len(fresh)} post(s) written in the last {IN_FLIGHT_GRACE_SECONDS // 60} minutes (deploy may be in flight)")
     candidates = [p for p in candidates if p.stat().st_mtime <= grace]
+
+    published = [p for p in candidates if published_to_origin(p)]
+    unpublished = [p for p in candidates if p not in published]
+    if unpublished:
+        print(
+            f"    skipped {len(unpublished)} post(s) not yet committed to "
+            "origin/main (publish pipeline has not shipped them)"
+        )
+    candidates = published
+
     if not candidates:
         return issues
-
     checked = 0
     for p in candidates:
         url = post_url(p)
@@ -1143,6 +1333,16 @@ def main():
     all_issues = []
     posts_dir = SITE_DIR / "_posts"
     all_files = sorted(posts_dir.glob("*.md")) if posts_dir.exists() else []
+
+    # Load the set of files committed on origin/main once, before any check
+    # needs it. It tells the audit which posts have actually been published,
+    # so a post still travelling through the publish pipeline is not
+    # reported as a broken social card or a dead permalink.
+    refresh_origin_main()
+    if load_published_paths() is None:
+        print("    ⚠️  could not read origin/main — in-flight posts will be "
+              "checked rather than skipped")
+
     # Jekyll only publishes a file in `_posts/` when its name carries a date
     # prefix and it has front matter. Anything else is a draft parked in the
     # wrong directory: it has no URL, so no post-level check applies to it.

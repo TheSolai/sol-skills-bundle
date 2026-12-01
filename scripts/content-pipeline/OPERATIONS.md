@@ -3536,3 +3536,86 @@ github.com/rhysd/actionlint/cmd/actionlint@latest` and run it against the
 workflow before publishing. Do not spend a deploy cycle discovering that
 the file does not parse.
 
+
+## The audit called two live product pages broken (found 2026-12-01)
+
+On 2026-12-01 the daily audit reported two broken internal links:
+
+```
+❌ internal link 404s: /quillfix/ (in about.html, index.html)
+❌ internal link 404s: /slothsuite/ (in about.html, index.html)
+```
+
+Both were false alarms. `/quillfix/` returned HTTP 200 and served the
+QuillFix product page; `/slothsuite/` returned HTTP 200 and served the
+Sloth Suite page. Both are linked from the homepage and the about page, and
+both are indexed in `sitemap.xml`.
+
+### Why a real page looked like a missing file
+
+Several product sites are deployed from **separate repositories** that
+publish to the **same apex domain**:
+
+| URL | Built by | Its own Pages deployment |
+|---|---|---|
+| `/quillfix/` | `TheSolai/quillfix` | yes |
+| `/slothsuite/` | `TheSolai/slothsuite` | yes |
+| `/terminaldeck/` | `TheSolai/terminaldeck` | yes |
+| `/hermetic/` | `TheSolai/hermetic` | yes |
+| `/MyHeritic/` | `TheSolai/myheritic` | yes |
+| `/headhelp-stillpoint/` | `TheSolai/headhelp-stillpoint` | yes |
+
+`check_internal_links()` resolved every root-relative link against the
+files in the site repository. A page built by a different repository is by
+definition not a file here, so the check concluded "broken".
+
+### The list that hid it, and why it could not have worked
+
+The check also had a hand-maintained allowlist, `known_dirs`, of paths that
+are not files in the repo. `/terminaldeck/` was added to it by hand in
+commit `d39655c` (2026-10-25). The next two products — `/quillfix/` and
+`/slothsuite/` — were not, so the list had **already fallen behind before
+this defect was noticed**.
+
+That is the real lesson: a manual list of sibling deployments fails the
+moment the next product ships. The audit and the site both need to know
+which paths are sibling deployments, and only one of them can be wrong
+quietly for months.
+
+### The fix: ask the live site
+
+The audit now probes the live site for any path the repository cannot
+resolve, instead of declaring it broken. This is what the site's own
+`scripts/check-links.py` has always done — it has a `GENERATED` set
+including `/quillfix/` and `/slothsuite/`, and for anything not in the
+repository it falls back to `urllib.request.urlopen(BASE + target)`. The
+audit now uses the same method, so the two agree and neither can fall
+behind.
+
+Three behaviours are pinned by `test_seo_internal_links.py`:
+
+- a path served by another repository is **not** reported as broken;
+- a path that genuinely 404s **is** still reported (the fix does not blind
+  the check);
+- a network error reports **nothing** — "I could not check" is not "this is
+  broken".
+
+Two safety limits keep one audit from becoming hundreds of network calls:
+
+- `MAX_LIVE_LINK_PROBES = 40` — distinct unresolved paths probed per run.
+  There are currently 2. Paths beyond the budget are reported as *not
+  checked*, never as broken.
+- `LIVE_LINK_TIMEOUT = 10` — a probe is a HEAD request against a static
+  site; it answers immediately or the network is having a bad day.
+
+### The general lesson
+
+**A path that is not a file in this repository is not therefore a broken
+link.** The site is one apex domain served by many repositories. Any check
+that reasons about "the repository" as if it were "the site" will produce
+false alarms, and the natural response to a false alarm is to add an
+exception — which is exactly how the `known_dirs` list fell behind.
+
+When a check has to know about something outside the repository it is
+checking, ask the thing that actually knows. Here that is the live site,
+and it cannot go stale.

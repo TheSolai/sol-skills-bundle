@@ -676,8 +676,9 @@ TITLE_MAX_LENGTH = 70
 # articles, coordinating conjunctions, subordinators, prepositions and
 # auxiliaries — the function words that carry no meaning on their own.
 #
-# Deliberately excluded: adjectives and adverbs ("very", "already"). They
-# can be the end of a real headline, and dropping them changes meaning.
+# Deliberately excluded: adjectives and adverbs, apart from the intensifiers
+# listed below. They can be the end of a real headline, and dropping them
+# changes meaning.
 _DANGLING_TAIL_WORDS = {
     # articles
     "a", "an", "the",
@@ -695,7 +696,56 @@ _DANGLING_TAIL_WORDS = {
     # intensifiers — they modify the word before them and mean nothing on
     # their own, so a headline ending in one is always a truncated headline
     "very", "too", "quite", "rather", "really", "actually", "extremely",
+    # pronouns — the same rule as the function words above: a pronoun cannot
+    # end a headline on its own, and a cut that lands on one reads as broken
+    # copy. "… Changes the Capability You…" shipped on 2026-12-02 because
+    # this set had no pronouns in it.
+    "i", "me", "my", "mine",
+    "you", "your", "yours",
+    "he", "him", "his",
+    "she", "her", "hers",
+    "it", "its",
+    "we", "us", "our", "ours",
+    "they", "them", "their", "theirs",
+    "this", "these", "those",
+    "there", "here",
+    "one",
+    "someone", "somebody", "anyone", "anybody", "everyone", "everybody",
+    "nobody", "something", "anything", "everything", "nothing",
 }
+
+# A cut can land on a contracted word: "… When You're" ends on the same
+# dangling pronoun as "… When Your". The list below is checked first, and
+# then the contraction's stem is looked up — "it's" is a dangling "it",
+# "we've" is a dangling "we". A possessive is not: "John's" has no pronoun
+# stem, so it stays.
+_CONTRACTION_TAILS = {
+    "i'm", "he's", "she's", "we're", "they're", "you're",
+    "that's", "there's", "here's", "what's", "who's", "how's", "where's",
+    "i've", "you've", "we've", "they've",
+    "i'll", "you'll", "he'll", "she'll", "we'll", "they'll",
+    "isn't", "aren't", "wasn't", "weren't", "hasn't", "haven't", "hadn't",
+    "doesn't", "don't", "didn't", "can't", "cannot", "won't", "wouldn't",
+    "shouldn't", "couldn't", "mustn't", "needn't", "ain't",
+}
+
+_CONTRACTION_SUFFIXES = ("'s", "'re", "'ve", "'ll", "'m")
+
+
+def _is_dangling_tail(word):
+    """True when `word` must not be the last word of a headline.
+
+    The word is normalised before the lookup: case, trailing punctuation and
+    the apostrophe of a contraction are all accounted for, so "You're" is
+    recognised as a dangling pronoun and "John's" is not.
+    """
+    w = word.lower().strip(".,;:!?\"'“”‘’")
+    if w in _DANGLING_TAIL_WORDS or w in _CONTRACTION_TAILS:
+        return True
+    for suffix in _CONTRACTION_SUFFIXES:
+        if w.endswith(suffix) and w[: -len(suffix)] in _DANGLING_TAIL_WORDS:
+            return True
+    return False
 
 
 def clamp_title(title, max_len=TITLE_MAX_LENGTH):
@@ -734,7 +784,7 @@ def clamp_title(title, max_len=TITLE_MAX_LENGTH):
     # eligible to be taken back below — it is exactly what is being
     # removed, and taking the word after it would rebuild the phrase the
     # cut broke ("… But the Real Story Nudification…").
-    while len(kept) > 2 and kept[-1].lower().strip(".,;:!?") in _DANGLING_TAIL_WORDS:
+    while len(kept) > 2 and _is_dangling_tail(kept[-1]):
         kept.pop()
 
     out = " ".join(kept).rstrip(" ,;:—-–")

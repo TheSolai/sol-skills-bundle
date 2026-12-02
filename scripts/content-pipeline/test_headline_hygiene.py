@@ -190,6 +190,38 @@ def test_a_truncated_title_does_not_end_on_a_function_word():
     }, f"clamped title ends on a function word: {clamped!r}"
 
 
+def test_a_truncated_title_does_not_end_on_a_pronoun():
+    """"… Changes the Capability You…" reads as broken copy.
+
+    A pronoun carries no meaning on its own, so a cut that lands on one
+    has to drop it. This shipped on 2026-12-02: the analysis post's
+    headline ended on "You" because the dangling-tail set had no pronouns.
+    """
+    title = (
+        "Your Model Is Not a Model: Why Deployment Changes the Capability "
+        "You Actually Get"
+    )
+    clamped = clamp_title(title)
+    tail = clamped.rstrip("…").split()[-1].lower().strip(".,;:!?")
+    assert tail not in {
+        "you", "your", "it", "we", "they", "us", "them",
+    }, f"clamped title ends on a pronoun: {clamped!r}"
+    assert len(clamped) <= TITLE_MAX_LENGTH
+
+
+def test_a_truncated_title_does_not_end_on_a_contracted_pronoun():
+    """"… When You're" dangles exactly like "… When Your"."""
+    title = (
+        "The Verification Problem Doesn't Disappear When You're the One "
+        "Generating It"
+    )
+    clamped = clamp_title(title)
+    tail = clamped.rstrip("…").split()[-1].lower().strip(".,;:!?")
+    assert tail not in {
+        "you're", "your", "doesn't", "don't", "isn't",
+    }, f"clamped title ends on a contracted function word: {clamped!r}"
+
+
 def test_every_published_title_fits_after_a_clamp():
     """The ceiling holds for the whole corpus, not for a sample.
 

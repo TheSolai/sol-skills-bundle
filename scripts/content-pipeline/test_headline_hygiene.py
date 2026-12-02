@@ -53,6 +53,12 @@ _spec = importlib.util.spec_from_file_location(
 seo_health = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(seo_health)
 
+_bloopers_spec = importlib.util.spec_from_file_location(
+    "more_bloopers_module", Path(__file__).resolve().parent / "more-bloopers.py"
+)
+more_bloopers = importlib.util.module_from_spec(_bloopers_spec)
+_bloopers_spec.loader.exec_module(more_bloopers)
+
 
 # ── Hacker News chrome ─────────────────────────────────────────────────────
 
@@ -220,6 +226,33 @@ def test_a_truncated_title_does_not_end_on_a_contracted_pronoun():
     assert tail not in {
         "you're", "your", "doesn't", "don't", "isn't",
     }, f"clamped title ends on a contracted function word: {clamped!r}"
+
+
+def test_the_bloopers_title_keeps_the_episode_date():
+    """A recurring series must not ship the same title every week.
+
+    The old template ran to 86 characters, so the clamp cut the date off
+    and every edition of the same weekday shipped an identical title. The
+    2026-11-25 and 2026-12-02 editions went live that way, which failed
+    the SEO audit's duplicate-title check.
+    """
+    for day, post_date in (
+        ("Wednesday", "December 2, 2026"),
+        ("Saturday", "December 5, 2026"),
+        ("Tuesday", "December 8, 2026"),
+    ):
+        title = more_bloopers.bloopers_title(day, post_date)
+        assert len(title) <= TITLE_MAX_LENGTH, f"{title!r} is over the ceiling"
+        assert post_date in title, f"the episode date was cut from {title!r}"
+        assert "…" not in title, f"the title was truncated: {title!r}"
+
+
+def test_two_episodes_of_the_bloopers_series_never_share_a_title():
+    """Two posts with different bodies and the same title are one page to a crawler."""
+    a = more_bloopers.bloopers_title("Wednesday", "December 2, 2026")
+    b = more_bloopers.bloopers_title("Wednesday", "December 9, 2026")
+    c = more_bloopers.bloopers_title("Saturday", "December 5, 2026")
+    assert len({a, b, c}) == 3
 
 
 def test_every_published_title_fits_after_a_clamp():

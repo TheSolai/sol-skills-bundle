@@ -78,6 +78,33 @@ def log(msg):
     print(msg)
 
 
+def bloopers_title(day_name, post_date):
+    """The title for one episode of the series.
+
+    WHY THE TEMPLATE IS THIS SHORT (2026-12-02): the episode date has to
+    SURVIVE the title cap. The old template ran to 86 characters, so
+    `clamp_title` cut the date off the end and every edition of the same
+    weekday shipped an identical title — "AI Bloopers: Wednesday Edition —
+    The Most Absurd AI Fails This Week…". The 2026-11-25 and 2026-12-02
+    editions went live with that title, so two posts with different bodies
+    were competing for the same query and the SEO audit failed on it.
+
+    A recurring series that publishes a fixed title gives every episode the
+    same metadata, and a search engine reads two posts with identical
+    titles as one page. `run-daily.py` says the same thing about this
+    series' own title — "This series shipped 102 posts under one title
+    before the date was added" — and the AI Digest series fixed the same
+    problem the same way, by naming the date in the title.
+
+    "AI Bloopers: Wednesday — The Most Absurd AI Fails (December 2, 2026)"
+    is 68 characters, so the clamp leaves it alone: the date stays, the
+    weekday stays, and each week's edition is a page of its own.
+    """
+    return clamp_title(
+        f"AI Bloopers: {day_name} — The Most Absurd AI Fails ({post_date})"
+    )
+
+
 def generate_post():
     """Generate a bloopers roundup post."""
     today = datetime.datetime.now(datetime.timezone.utc)
@@ -108,16 +135,11 @@ def generate_post():
 
 ---""")
 
-    # The title is published as the page <title> and the Open Graph
-    # card headline, so it is capped here rather than asked for in a
-    # prompt. See text_utils.clamp_title().
-    bloopers_title = clamp_title(
-        f"AI Bloopers: {day_name} Edition — The Most Absurd AI Fails This Week ({post_date})"
-    )
+    title = bloopers_title(day_name, post_date)
 
     full_body = f"""---
 layout: post
-title: "{bloopers_title}"
+title: "{title}"
 date: {date_str}
 description: "A roundup of the most absurd, alarming, and accidentally hilarious AI failures. This week: more honest mistakes and confident nonsense. ({post_date})"
 image: /images/sol-avatar.png

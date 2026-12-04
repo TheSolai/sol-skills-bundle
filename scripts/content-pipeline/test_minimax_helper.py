@@ -17,6 +17,13 @@ These tests pin the three things that let that through:
   2. a malformed think tag carrying an invisible character,
   3. the absence of any gate that refuses to publish tainted text.
 
+It also pins the LOCAL FALLBACK TIER (added 2026-12-02): every model in
+MINIMAX_MODEL_FALLBACKS is a MiniMax model, so a token outage took down the
+whole chain at once and the caller dropped to its deterministic template —
+which was then committed and pushed to GitHub as if it were a real post. The
+tier is tested against STUB servers so the test needs neither the network nor
+a running Ollama.
+
 Run it directly — no test framework needed:
 
     python3 scripts/content-pipeline/test_minimax_helper.py
@@ -26,11 +33,15 @@ It is also pytest-compatible: every check is a `test_` function.
 
 from __future__ import annotations
 
+import http.server
+import json
 import sys
+import threading
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import _minimax_helper as helper  # noqa: E402
 from _minimax_helper import (  # noqa: E402
     looks_contaminated,
     strip_thinking,
@@ -132,6 +143,198 @@ def test_model_notes_are_detected():
     ]
     for note in notes:
         assert looks_contaminated(note), f"not detected: {note!r}"
+
+
+# ── Local fallback tier ─────────────────────────────────────────────────────
+#
+# A MiniMax token outage must NOT end in a template stub published to GitHub.
+# These use stub servers so the behaviour is pinned without the network and
+# without a running Ollama.
+
+LOCAL_PROSE = (
+    "The pipeline did not stop. It changed hands. A local model took the brief "
+    "and wrote the piece, which is a far better outcome than a link dump."
+)
+MINIMAX_PROSE = "This came from MiniMax and should be preferred when it works."
+
+
+class _StubHandler(http.server.BaseHTTPRequestHandler):
+    """Answers every POST with the status and body the test configured."""
+
+    def do_POST(self):  # noqa: N802 - the name is fixed by BaseHTTPRequestHandler
+        try:
+            raw = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        except Exception:
+            raw = b""
+        # Keep the raw request around so a subclass can inspect it. It MUST be
+        # read here and only here: reading it twice blocks the handler.
+        self.server.last_body = raw
+        body = json.dumps(self.server.stub_body).encode()
+        self.send_response(self.server.stub_status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args):
+        pass
+
+
+def _start_stub(status, body):
+    server = http.server.HTTPServer(("127.0.0.1", 0), _StubHandler)
+    server.stub_status = status
+    server.stub_body = body
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    return server, "http://127.0.0.1:%d" % server.server_address[1]
+
+
+class _Stub:
+    """Context manager that swaps the helper's endpoints for stub servers."""
+
+    def __init__(self, minimax_status, minimax_body, local_body):
+        self.minimax_status = minimax_status
+        self.minimax_body = minimax_body
+        self.local_body = local_body
+        self._saved = {}
+
+    def __enter__(self):
+        self._minimax_server, minimax_url = _start_stub(
+            self.minimax_status, self.minimax_body
+        )
+        self._local_server, local_url = _start_stub(200, self.local_body)
+        self._saved = {
+            "MINIMAX_URL": helper.MINIMAX_URL,
+            "LOCAL_URL": helper.LOCAL_URL,
+            "LOCAL_MODELS": helper.LOCAL_MODELS,
+        }
+        helper.MINIMAX_URL = minimax_url
+        helper.LOCAL_URL = local_url
+        helper.LOCAL_MODELS = ("stub-local",)
+        return self
+
+    def __exit__(self, *exc):
+        helper.MINIMAX_URL = self._saved["MINIMAX_URL"]
+        helper.LOCAL_URL = self._saved["LOCAL_URL"]
+        helper.LOCAL_MODELS = self._saved["LOCAL_MODELS"]
+        self._minimax_server.shutdown()
+        self._local_server.shutdown()
+        return False
+
+
+def test_local_tier_writes_when_minimax_is_out_of_tokens():
+    """A MiniMax token outage must produce prose, not None.
+
+    None is what sent the caller to its deterministic template — and that
+    template is what got committed and pushed to GitHub.
+    """
+    with _Stub(
+        429,
+        {"error": {"message": "insufficient tokens"}},
+        {"message": {"content": LOCAL_PROSE}},
+    ):
+        text = helper.minimax_generate(
+            "Write a short piece.", api_key="sk-test", max_tokens=800, retries=1
+        )
+    assert text == LOCAL_PROSE, f"the local tier did not answer: {text!r}"
+
+
+def test_minimax_is_still_preferred_when_it_works():
+    """The tier is a fallback, not a replacement."""
+    with _Stub(
+        200,
+        {"content": [{"type": "text", "text": MINIMAX_PROSE}]},
+        {"message": {"content": LOCAL_PROSE}},
+    ):
+        text = helper.minimax_generate(
+            "Write a short piece.", api_key="sk-test", max_tokens=800, retries=1
+        )
+    assert text == MINIMAX_PROSE, f"MiniMax was not preferred: {text!r}"
+
+
+def test_local_tier_can_be_switched_off():
+    """SOL_LOCAL_FALLBACK=0 must restore the old behaviour exactly."""
+    import os
+
+    previous = os.environ.get("SOL_LOCAL_FALLBACK")
+    os.environ["SOL_LOCAL_FALLBACK"] = "0"
+    try:
+        with _Stub(
+            429,
+            {"error": {"message": "insufficient tokens"}},
+            {"message": {"content": LOCAL_PROSE}},
+        ):
+            text = helper.minimax_generate(
+                "Write a short piece.", api_key="sk-test", max_tokens=800, retries=1
+            )
+    finally:
+        if previous is None:
+            os.environ.pop("SOL_LOCAL_FALLBACK", None)
+        else:
+            os.environ["SOL_LOCAL_FALLBACK"] = previous
+    assert text is None, f"the tier should be off, got: {text!r}"
+
+
+def test_local_tier_works_without_any_minimax_key():
+    """No key is a different failure from no tokens; a local model still helps."""
+    import os
+
+    previous = os.environ.get("MINIMAX_API_KEY")
+    os.environ.pop("MINIMAX_API_KEY", None)
+    saved_path = helper.MINIMAX_KEY_PATH
+    helper.MINIMAX_KEY_PATH = Path("/nonexistent/minimax-key.txt")
+    try:
+        with _Stub(
+            200,
+            {"content": [{"type": "text", "text": MINIMAX_PROSE}]},
+            {"message": {"content": LOCAL_PROSE}},
+        ):
+            text = helper.minimax_generate(
+                "Write a short piece.", api_key="", max_tokens=800, retries=1
+            )
+    finally:
+        helper.MINIMAX_KEY_PATH = saved_path
+        if previous is not None:
+            os.environ["MINIMAX_API_KEY"] = previous
+    assert text == LOCAL_PROSE, f"no-key path did not reach the local tier: {text!r}"
+
+
+def test_local_tier_disables_thinking():
+    """The request MUST carry think=false.
+
+    These are reasoning models. With thinking left on they spend the whole
+    token budget planning and return an EMPTY completion, which is
+    indistinguishable from a failed call. Measured 2026-12-02: qwen3.5:35b
+    with 4000 tokens of budget returned 0 words; with think=false the same
+    prompt returned 148 words in 1.9s.
+    """
+    captured = {}
+
+    class _CaptureHandler(_StubHandler):
+        def do_POST(self):  # noqa: N802
+            super().do_POST()
+            try:
+                captured["body"] = json.loads(self.server.last_body)
+            except Exception:
+                captured["body"] = None
+
+    server = http.server.HTTPServer(("127.0.0.1", 0), _CaptureHandler)
+    server.stub_status = 200
+    server.stub_body = {"message": {"content": LOCAL_PROSE}}
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    saved = (helper.LOCAL_URL, helper.LOCAL_MODELS)
+    helper.LOCAL_URL = "http://127.0.0.1:%d" % server.server_address[1]
+    helper.LOCAL_MODELS = ("stub-local",)
+    try:
+        helper.local_generate("Write a short piece.", max_tokens=500)
+    finally:
+        helper.LOCAL_URL, helper.LOCAL_MODELS = saved
+        server.shutdown()
+
+    body = captured.get("body") or {}
+    assert body.get("think") is False, f"think was not disabled: {body.get('think')!r}"
+    assert body.get("stream") is False, "the local call must not stream"
 
 
 def main() -> int:

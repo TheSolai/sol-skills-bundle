@@ -305,6 +305,69 @@ it verbatim.
 `run-daily.py` now enforces its range in code (see "The regional posts
 were not trimmed to their word budget" below).
 
+### Every model in the fallback list was a MiniMax model (fixed 2026-12-02)
+
+The guard above only protects against a model being *retired*. It does nothing
+for the case where the whole *provider* is unavailable — the account is out of
+tokens, the API is down, every model 429s at once.
+
+That is what happened. `MINIMAX_MODEL_FALLBACKS` was
+`("MiniMax-M2.7-highspeed", "MiniMax-M3.1-Flash")`: three MiniMax models, one
+provider. When the account ran dry, all three failed together,
+`minimax_generate()` returned `None`, and every caller dropped to its
+deterministic template — which was then committed and pushed to GitHub as
+though it were a real post. A token outage shipped a link dump to the live
+blog.
+
+The helper now has a LOCAL tier below the MiniMax models:
+
+  * `local_generate()` in `_minimax_helper.py` asks a local model to write the
+    text when MiniMax cannot be reached at all. It is called from
+    `minimax_generate()` itself, so every script that uses the helper gets it
+    with no change to its own code.
+  * It talks to Ollama's NATIVE endpoint (`/api/chat`), not the
+    OpenAI-compatible one, because the native endpoint honours `think: false`.
+    These are reasoning models: with thinking left on they spend the entire
+    token budget thinking and return an EMPTY completion, which is
+    indistinguishable from a failed call. Measured 2026-12-02 with
+    `qwen3.5:35b` and a 250-word prompt: 4000 tokens of budget produced 0 words
+    and `done_reason: length`. The same prompt with `think: false` produced 148
+    words in 1.9s. `think: false` is therefore required, not an optimisation.
+  * The model list is ordered fastest first and the whole list is tried:
+    `qwen3.5:35b` then `inkling-2-mini`. A local model that is down must not
+    stop the tier.
+
+The models and the endpoint are environment-overridable, so the tier can be
+retuned or switched off without editing code:
+
+    SOL_LOCAL_URL      default http://localhost:11434/api/chat
+    SOL_LOCAL_MODELS   default "qwen3.5:35b,inkling-2-mini"
+    SOL_LOCAL_TIMEOUT  default 600 (seconds)
+    SOL_LOCAL_FALLBACK set to 0 to disable the tier entirely
+
+Nine scripts route their LLM call through the helper, so all of them are
+covered: `run-daily.py`, `quick-hits.py`, `sols-take.py`, `midweek-news.py`,
+`weekly-roundup.py`, `weekend-deep-dive.py`, `analysis-deep.py`,
+`tool-spotlight.py` and `devto-viral.py`.
+
+Two things had to change for the tier to be reachable at all:
+
+  * each of those scripts had its own `if not key: return None` guard, taken
+    before the helper was called. The helper already discovers every key on its
+    own, so those guards only created a dead path — a perfectly good local
+    model was refused because no MiniMax key was to hand. They now warn and
+    carry on.
+  * `weekend-deep-dive.py` had its own private copy of the local fallback.
+    There is now one implementation, in one place, with thinking off.
+
+Success lines that said `✅ MiniMax` were relabelled `✅ Generated`: the helper
+prints which model actually answered, and a log that claims MiniMax when a
+local model wrote the post is exactly the kind of misreading this pipeline has
+been bitten by before.
+
+Regression tests live in `test_minimax_helper.py` and use stub servers, so they
+need neither the network nor a running Ollama.
+
 ## The regional posts were not trimmed to their word budget (fixed 2026-11-06)
 
 `run-daily.py` asked for 400-600 words and did not enforce it — the prompt

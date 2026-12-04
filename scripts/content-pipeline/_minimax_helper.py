@@ -59,6 +59,105 @@ def _is_reasoning_model(model: str) -> bool:
     return model.startswith(("MiniMax-M1", "MiniMax-M2", "MiniMax-M3"))
 
 
+# ── Local fallback tier ─────────────────────────────────────────────────────
+#
+# WHY THIS TIER EXISTS (2026-12-02)
+# --------------------------------
+# Every model in MINIMAX_MODEL_FALLBACKS is a MiniMax model. That is the same
+# trap the OpenClaw fallback chain had: when the account runs out of tokens,
+# all of them fail together. `minimax_generate()` returned None, the caller
+# fell back to its deterministic template, and THAT TEMPLATE WAS COMMITTED AND
+# PUSHED TO GITHUB as though it were a real post. A token outage shipped a
+# link dump to the live blog.
+#
+# The local tier breaks that coupling. When MiniMax cannot be reached at all,
+# a local model writes the prose instead, so the switch happens inside the
+# pipeline rather than at the GitHub push.
+#
+# Two details are load-bearing and were both learned the hard way:
+#
+#   1. `think: false` is REQUIRED. These are reasoning models. With thinking
+#      left on they spend the entire token budget thinking and return an EMPTY
+#      completion — indistinguishable from a failed call. Measured on
+#      2026-12-02 with qwen3.5:35b: 4000 tokens of budget produced 0 words
+#      and `done_reason: length`. With `think: false` the same prompt
+#      produced 148 words in 1.9s.
+#   2. The model list is ordered fastest-first, and the whole list is tried.
+#      A local model that is down must not stop the tier.
+#
+# The models and the endpoint are environment-overridable so the tier can be
+# retuned, or switched off entirely, without editing this file:
+#
+#   SOL_LOCAL_URL      default http://localhost:11434/api/chat
+#   SOL_LOCAL_MODELS   default "qwen3.5:35b,inkling-2-mini"
+#   SOL_LOCAL_TIMEOUT  default 600 (seconds)
+#   SOL_LOCAL_FALLBACK set to 0 to disable the tier entirely
+LOCAL_URL = os.environ.get("SOL_LOCAL_URL", "http://localhost:11434/api/chat")
+LOCAL_MODELS = tuple(
+    m.strip()
+    for m in os.environ.get("SOL_LOCAL_MODELS", "qwen3.5:35b,inkling-2-mini").split(",")
+    if m.strip()
+)
+LOCAL_TIMEOUT = int(os.environ.get("SOL_LOCAL_TIMEOUT", "600"))
+# The local tier is asked for more than the caller asked for. num_predict is a
+# CAP, not a target, so a generous floor costs nothing and stops a short
+# budget from truncating the article mid-sentence.
+LOCAL_MIN_BUDGET = 2000
+
+
+def local_fallback_enabled() -> bool:
+    """True when the local tier may be used."""
+    return os.environ.get("SOL_LOCAL_FALLBACK", "1").strip().lower() not in ("0", "false", "no")
+
+
+def local_generate(prompt: str, system: str = "", max_tokens: int = 2500,
+                   temperature: float = 0.7, models=None) -> str | None:
+    """Generate text with a LOCAL model. Returns None when no local model answers.
+
+    This is the tier that keeps a MiniMax outage from publishing a template
+    stub. It never raises: a local failure must not cost the caller anything
+    it would not already have lost.
+    """
+    if not local_fallback_enabled():
+        return None
+    if models is None:
+        models = LOCAL_MODELS
+    if not models:
+        return None
+
+    message = (system + "\n\n" + prompt) if system else prompt
+    budget = max(int(max_tokens), LOCAL_MIN_BUDGET)
+
+    for model in models:
+        body = json.dumps({
+            "model": model,
+            "stream": False,
+            # See the note above: without this the model thinks its way
+            # through the whole budget and returns nothing at all.
+            "think": False,
+            "messages": [{"role": "user", "content": message}],
+            "options": {"temperature": temperature, "num_predict": budget},
+        }).encode()
+        req = urllib.request.Request(
+            LOCAL_URL,
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=LOCAL_TIMEOUT) as r:
+                data = json.loads(r.read())
+            text = strip_thinking((data.get("message") or {}).get("content") or "")
+            text = text.strip()
+            if text:
+                print(f"[local] ✅ {model} ({len(text.split())} words)", file=sys.stderr)
+                return text
+            print(f"[local] {model} returned no text", file=sys.stderr)
+        except Exception as e:
+            print(f"[local] {model} failed: {type(e).__name__}: {e}", file=sys.stderr)
+    return None
+
+
 # ── Thinking-block stripping ────────────────────────────────────────────────
 # Reasoning models (MiniMax M2.7, qwen3.5) emit their scratchpad inline:
 #
@@ -366,22 +465,29 @@ def _call_once(body: bytes, key: str, timeout: int):
 
 def minimax_generate(prompt: str, api_key: str = "", max_tokens: int = 600, system: str = "",
                     temperature: float = 0.7, timeout: int = 180, retries: int = 3,
-                    model: str = "") -> str | None:
+                    model: str = "", allow_local: bool = True) -> str | None:
     """
     Call MiniMax with retries. Returns generated text or None on failure.
 
     `model` defaults to MINIMAX_MODEL so every existing caller is unchanged.
     Pass a model id explicitly to opt into a different one.
 
-    The call is resilient in three ways, because each of these has already
+    The call is resilient in four ways, because each of these has already
     cost the pipeline a day of good content:
 
       * every known API key is tried in turn (the env var and the secrets
         file drift apart, and one of them goes stale),
       * every known model is tried in turn (MiniMax retires models without
-        warning), and
+        warning),
       * the reason for a total failure is printed, so a degraded run is
-        visible in the log instead of showing up as a bland template post.
+        visible in the log instead of showing up as a bland template post,
+        and
+      * when MiniMax cannot be reached AT ALL — every model exhausted, or no
+        key at all — a LOCAL model writes the text instead. Without this the
+        caller fell back to its deterministic template and that template was
+        published to GitHub as if it were a real post.
+
+    Set `allow_local=False` to opt out of the local tier for a single call.
 
     NOTE: reasoning models (e.g. MiniMax-M2.7) spend a large part of their
     token budget on thinking before producing any text — the requested
@@ -389,9 +495,6 @@ def minimax_generate(prompt: str, api_key: str = "", max_tokens: int = 600, syst
     cap yields an empty completion rather than prose.
     """
     keys = _key_candidates(api_key)
-    if not keys:
-        print("[minimax] no API key available", file=sys.stderr)
-        return None
 
     if system:
         messages = [{"role": "user", "content": system + "\n\n" + prompt}]
@@ -399,7 +502,10 @@ def minimax_generate(prompt: str, api_key: str = "", max_tokens: int = 600, syst
         messages = [{"role": "user", "content": prompt}]
 
     last_err = ""
-    for m in _model_candidates(model):
+    if not keys:
+        print("[minimax] no API key available — trying a local model", file=sys.stderr)
+
+    for m in (_model_candidates(model) if keys else []):
         budget = max_tokens
         if _is_reasoning_model(m):
             budget = max(budget, REASONING_MIN_TOKENS)
@@ -455,6 +561,20 @@ def minimax_generate(prompt: str, api_key: str = "", max_tokens: int = 600, syst
                     break
                 if attempt < retries:
                     time.sleep(2 ** attempt)  # 2, 4 seconds
+
+    # ── Local tier ───────────────────────────────────────────────────────────
+    # MiniMax is exhausted. Before the caller drops to its deterministic
+    # template — and publishes that template to GitHub — give a local model
+    # the chance to write the real thing.
+    if allow_local:
+        text = local_generate(
+            prompt,
+            system=system,
+            max_tokens=max_tokens,
+            temperature=temperature,
+        )
+        if text:
+            return text
 
     # A failure here used to be invisible: the caller fell back to a
     # template and the log said nothing at all.

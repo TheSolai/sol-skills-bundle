@@ -95,7 +95,13 @@ from pathlib import Path
 import sys as _sys
 _sys.path.insert(0, "/Users/amre/Projects/sol-skills-bundle/scripts/content-pipeline")
 from devto_key import load_devto_key
-from _minimax_helper import minimax_generate, load_minimax_key, strip_thinking, looks_contaminated
+from _minimax_helper import (
+    minimax_generate,
+    load_minimax_key,
+    local_generate,
+    strip_thinking,
+    looks_contaminated,
+)
 from text_utils import (
     budget_words,
     classify_blocks,
@@ -109,8 +115,8 @@ BUNDLE_DIR = Path("/Users/amre/Projects/sol-skills-bundle/scripts/content-pipeli
 DEVTO_API_KEY = load_devto_key()
 MINIMAX_KEY_PATH = Path.home() / ".openclaw" / "workspace" / "secrets" / "minimax-key.txt"
 
-OLLAMA_URL = "http://localhost:11434/api/chat"
-OLLAMA_MODEL = "qwen3.5:35b"
+# The local fallback endpoint and model list now live in _minimax_helper, so
+# every script in the pipeline shares one local tier and one set of rules.
 
 TODAY = datetime.datetime.now(datetime.timezone.utc)
 DATE_STR = TODAY.strftime("%Y-%m-%d")
@@ -604,7 +610,7 @@ def llm_generate(prompt: str, system: str = "", max_tokens: int = 2500) -> str |
             temperature=0.7,
         )
         if result:
-            print(f"[llm] ✅ MiniMax ({len(result.split())} words)")
+            print(f"[llm] ✅ Generated ({len(result.split())} words)")
             return result
     except Exception as e:
         print(f"[llm] MiniMax error: {e}")
@@ -612,29 +618,15 @@ def llm_generate(prompt: str, system: str = "", max_tokens: int = 2500) -> str |
 
 
 def ollama_generate(prompt: str, system: str = "", max_tokens: int = 2500) -> str | None:
-    """Local fallback via Ollama, so a MiniMax outage never ships a stub."""
-    body = json.dumps({
-        "model": OLLAMA_MODEL,
-        "stream": False,
-        "messages": [{"role": "user", "content": (system + "\n\n" + prompt) if system else prompt}],
-        "options": {"temperature": 0.7, "num_predict": max_tokens},
-    }).encode()
-    req = urllib.request.Request(
-        OLLAMA_URL,
-        data=body,
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=600) as r:
-            data = json.loads(r.read())
-        text = strip_thinking(data.get("message", {}).get("content", ""))
-        if text:
-            print(f"[llm] ✅ Ollama {OLLAMA_MODEL} ({len(text.split())} words)")
-            return text
-    except Exception as e:
-        print(f"[llm] Ollama error: {e}")
-    return None
+    """Local fallback via Ollama, so a MiniMax outage never ships a stub.
+
+    Thin wrapper over the shared helper. The implementation used to live
+    here alone, which meant two local fallbacks with two different
+    behaviours — and this one did NOT disable thinking, so the model could
+    spend its whole budget planning and return an empty completion. One
+    implementation, in one place, with thinking off.
+    """
+    return local_generate(prompt, system=system, max_tokens=max_tokens, temperature=0.7)
 
 
 # ── Post generation ──────────────────────────────────────────────────────

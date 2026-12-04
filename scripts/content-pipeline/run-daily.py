@@ -689,8 +689,9 @@ def generate_post(region, story, llm_api_key=None):
 
     key = _load_minimax_key()
     if not key:
-        print(f"[{region}] No MiniMax key — using structured fallback")
-        return None
+        # Not a dead end. The helper falls back to a local model when
+        # MiniMax is unreachable, so the post can still be written.
+        print(f"[{region}] No MiniMax key — falling back to a local model")
 
     try:
         # max_tokens=600 was the truncation bug: 600 tokens is roughly 450
@@ -705,7 +706,7 @@ def generate_post(region, story, llm_api_key=None):
             # closes. Anything still broken falls back to the template.
             repaired = repair_truncation(result)
             if repaired:
-                print(f"[{region}] ✅ MiniMax")
+                print(f"[{region}] ✅ Generated")
                 return repaired
             print(f"[{region}] ⚠️  Generated text was truncated — using template fallback")
 

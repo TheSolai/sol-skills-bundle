@@ -76,8 +76,9 @@ def llm_generate(prompt: str, system: str = "", max_tokens: int = 6000) -> str |
     """Generate text via MiniMax, or return None when there is no usable text."""
     keys = load_minimax_key_candidates()
     if not keys:
-        print("[llm] No MiniMax key available", file=sys.stderr)
-        return None
+        # Not a dead end. The helper falls back to a local model when
+        # MiniMax is unreachable, so the take can still be written.
+        print("[llm] No MiniMax key available — falling back to a local model", file=sys.stderr)
     try:
         # The helper tries every known key and every known model in turn, and
         # prints the reason when all of them fail — so a degraded run is
@@ -85,7 +86,7 @@ def llm_generate(prompt: str, system: str = "", max_tokens: int = 6000) -> str |
         result = minimax_generate(prompt, api_key=keys[0], max_tokens=max_tokens, system=system)
 
         if result:
-            print(f"[llm] ✅ MiniMax ({len(result.split())} words)")
+            print(f"[llm] ✅ Generated ({len(result.split())} words)")
             return result
         print("[llm] MiniMax returned nothing usable", file=sys.stderr)
     except Exception as e:

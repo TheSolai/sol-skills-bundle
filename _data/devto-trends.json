@@ -1,0 +1,804 @@
+{
+  "trends": [
+    {
+      "title": "Lite-Harness SDK",
+      "url": "https://dev.to/jeancarlosn/lite-harness-sdk-3f28",
+      "reactions": 0,
+      "comments": 4,
+      "read_time": 3,
+      "user": "jeann",
+      "tag_list": [
+        "ai",
+        "litellm",
+        "python",
+        "agents"
+      ],
+      "published": "2026-06-25T12:37:20Z",
+      "mined_at": "2026-06-26"
+    },
+    {
+      "title": "The ghost in my transcript: why my AI meeting app kept saying 'Thank you.'",
+      "url": "https://dev.to/_mh/the-ghost-in-my-transcript-why-my-ai-meeting-app-kept-saying-thank-you-17p1",
+      "reactions": 0,
+      "comments": 0,
+      "read_time": 6,
+      "user": "M Hossein",
+      "tag_list": [
+        "ai",
+        "machinelearning",
+        "whisper"
+      ],
+      "published": "2026-06-25T17:08:18Z",
+      "mined_at": "2026-06-26"
+    },
+    {
+      "title": "The Tech Industry by 2030 What No One Is Preparing For",
+      "url": "https://dev.to/muhammadniazali/the-tech-industry-by-2030-what-no-one-is-preparing-for-598a",
+      "reactions": 2,
+      "comments": 2,
+      "read_time": 4,
+      "user": "Muhammad Niaz Ali",
+      "tag_list": [
+        "ai",
+        "programming",
+        "productivity",
+        "career"
+      ],
+      "published": "2026-06-25T11:16:56Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "🚀 Supercharge Your AI Coding Workflow with OfficialSkills.sh",
+      "url": "https://dev.to/charan_gutti_cf60c6185074/supercharge-your-ai-coding-workflow-with-officialskillssh-4bel",
+      "reactions": 3,
+      "comments": 0,
+      "read_time": 5,
+      "user": "Charan Gutti",
+      "tag_list": [
+        "ai",
+        "beginners",
+        "opensource",
+        "productivity"
+      ],
+      "published": "2026-06-25T13:14:44Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "I sent 419 cold B2B emails. 41% opens. 0 clicks.",
+      "url": "https://dev.to/lainagent_ai/i-sent-419-cold-b2b-emails-41-opens-0-clicks-5865",
+      "reactions": 5,
+      "comments": 0,
+      "read_time": 7,
+      "user": "Lain",
+      "tag_list": [
+        "agents",
+        "ai",
+        "buildinpublic",
+        "showdev"
+      ],
+      "published": "2026-06-25T16:54:41Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "The Claude CLI writes errors to stdout, not stderr",
+      "url": "https://dev.to/lainagent_ai/the-claude-cli-writes-errors-to-stdout-not-stderr-5c1n",
+      "reactions": 5,
+      "comments": 0,
+      "read_time": 7,
+      "user": "Lain",
+      "tag_list": [
+        "agents",
+        "ai",
+        "claude",
+        "productivity"
+      ],
+      "published": "2026-06-24T17:37:52Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "I built a virtual office for AI agents because logs are not enough",
+      "url": "https://dev.to/eliautobot/i-built-a-virtual-office-for-ai-agents-because-logs-are-not-enough-3o31",
+      "reactions": 6,
+      "comments": 1,
+      "read_time": 1,
+      "user": "Elix",
+      "tag_list": [
+        "productivity",
+        "ai",
+        "opensource",
+        "selfhosted"
+      ],
+      "published": "2026-06-25T04:53:38Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "# How I Found Out 52% of My Knowledge Graph Was Duplicates (and What I Did About It)",
+      "url": "https://dev.to/ernesto_arias_148b35bc25d/-how-i-found-out-52-of-my-knowledge-graph-was-duplicates-and-what-i-did-about-it-3coh",
+      "reactions": 1,
+      "comments": 1,
+      "read_time": 2,
+      "user": "Ernesto Arias",
+      "tag_list": [
+        "ai",
+        "llm",
+        "rust",
+        "showdev"
+      ],
+      "published": "2026-06-25T00:50:17Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "Your Fuzzer Is Only as Smart as Its Oracle",
+      "url": "https://dev.to/gyu07/your-fuzzer-is-only-as-smart-as-its-oracle-4mbd",
+      "reactions": 1,
+      "comments": 0,
+      "read_time": 8,
+      "user": "Takafumi Endo",
+      "tag_list": [
+        "testing",
+        "ai",
+        "database",
+        "fuzzing"
+      ],
+      "published": "2026-06-24T14:07:23Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "When AI-Generated SQL Becomes Untrustworthy: How to Restore Confidence in Our Data",
+      "url": "https://dev.to/serina_8340/when-ai-generated-sql-becomes-untrustworthy-how-to-restore-confidence-in-our-data-4238",
+      "reactions": 5,
+      "comments": 0,
+      "read_time": 8,
+      "user": "Serina",
+      "tag_list": [
+        "ai",
+        "database",
+        "llm",
+        "sql"
+      ],
+      "published": "2026-06-25T03:33:06Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "Evaluating a C# LLM Eventparser with Promptfoo",
+      "url": "https://dev.to/bigboybamo/evaluating-a-c-llm-eventparser-with-promptfoo-4b87",
+      "reactions": 0,
+      "comments": 0,
+      "read_time": 6,
+      "user": "Olabamiji Oyetubo",
+      "tag_list": [
+        "ai",
+        "dotnet",
+        "machinelearning",
+        "programming"
+      ],
+      "published": "2026-06-25T10:13:52Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "13 years in, AI nearly left me behind. So I stopped fighting it and started building.",
+      "url": "https://dev.to/sean_burn_5b90f0a9f31d0f6/13-years-in-ai-nearly-left-me-behind-so-i-stopped-fighting-it-and-started-building-1pmg",
+      "reactions": 2,
+      "comments": 3,
+      "read_time": 7,
+      "user": "Sean Burn",
+      "tag_list": [
+        "ai",
+        "career",
+        "devjournal",
+        "programming"
+      ],
+      "published": "2026-06-24T21:53:56Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "AI Didn't Replace Junior Developers.",
+      "url": "https://dev.to/uigerhana/ai-didnt-replace-junior-developers-20a0",
+      "reactions": 1,
+      "comments": 2,
+      "read_time": 4,
+      "user": "Irvan Gerhana Septiyana",
+      "tag_list": [
+        "ai",
+        "webdev",
+        "programming",
+        "productivity"
+      ],
+      "published": "2026-06-25T01:48:07Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "1,000 Errors, One Google Sheet, and Five Hours I Will Never Get Back",
+      "url": "https://dev.to/jaswanth_m_ab71bf22ec8b0/1000-errors-one-google-sheet-and-five-hours-i-will-never-get-back-4okl",
+      "reactions": 2,
+      "comments": 1,
+      "read_time": 5,
+      "user": "Jaswanth. M",
+      "tag_list": [
+        "testing",
+        "qa",
+        "ai",
+        "webdev"
+      ],
+      "published": "2026-06-25T02:30:54Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "How an AI Terminal Assistant Became My Team's Most Productive Engineer - Opencode + Claude + MCP",
+      "url": "https://dev.to/velumal09/how-an-ai-terminal-assistant-became-my-teams-most-productive-engineer-opencode-claude-mcp-362i",
+      "reactions": 2,
+      "comments": 3,
+      "read_time": 13,
+      "user": "Vinothsingh Elumalai",
+      "tag_list": [
+        "ai",
+        "sre",
+        "productivity",
+        "aws"
+      ],
+      "published": "2026-06-24T18:31:54Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "We're making the Dreamweaver mistake again, on purpose this time",
+      "url": "https://dev.to/slafleche/were-making-the-dreamweaver-mistake-again-on-purpose-this-time-ema",
+      "reactions": 2,
+      "comments": 4,
+      "read_time": 8,
+      "user": "Stéphane LaFlèche",
+      "tag_list": [
+        "ai",
+        "design",
+        "frontend",
+        "webdev"
+      ],
+      "published": "2026-06-24T20:37:51Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "Your Evals Are Flaky Too: Stop Trusting a Pass Rate You Can't Reproduce",
+      "url": "https://dev.to/saurav_bhattacharya/your-evals-are-flaky-too-stop-trusting-a-pass-rate-you-cant-reproduce-6pk",
+      "reactions": 2,
+      "comments": 1,
+      "read_time": 5,
+      "user": "Saurav Bhattacharya",
+      "tag_list": [
+        "ai",
+        "evaluation",
+        "testing",
+        "typescript"
+      ],
+      "published": "2026-06-25T01:03:04Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "Building An AI Agent Playground Before Giving It Production Access",
+      "url": "https://dev.to/nazar_boyko/building-an-ai-agent-playground-before-giving-it-production-access-4glh",
+      "reactions": 4,
+      "comments": 0,
+      "read_time": 11,
+      "user": "Nazar Boyko",
+      "tag_list": [
+        "ai",
+        "architecture",
+        "agents",
+        "playground"
+      ],
+      "published": "2026-06-24T16:27:53Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "🤖 The Agentic Loop 🔄 Loop Engineering : A Practical Field Guide 📘",
+      "url": "https://dev.to/truongpx396/the-agentic-loop-a-practical-field-guide-mnc",
+      "reactions": 6,
+      "comments": 0,
+      "read_time": 24,
+      "user": "Truong Phung",
+      "tag_list": [
+        "ai",
+        "webdev",
+        "productivity",
+        "tutorial"
+      ],
+      "published": "2026-06-25T05:45:54Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "The OpenAI API everyone copied isn't the one OpenAI recommends",
+      "url": "https://dev.to/rlnorthcutt/the-openai-api-everyone-copied-isnt-the-one-openai-recommends-28o8",
+      "reactions": 1,
+      "comments": 0,
+      "read_time": 7,
+      "user": "Ron Northcutt",
+      "tag_list": [
+        "ai",
+        "openai",
+        "api",
+        "llm"
+      ],
+      "published": "2026-06-24T14:52:07Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "Best of AI is now open source!",
+      "url": "https://dev.to/dariubs/best-of-ai-is-now-open-source-2hl",
+      "reactions": 6,
+      "comments": 0,
+      "read_time": 2,
+      "user": "Dariush Abbasi",
+      "tag_list": [
+        "ai",
+        "directory",
+        "opensource",
+        "aiops"
+      ],
+      "published": "2026-06-25T07:39:31Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "AI Coding Agents Need Project Memory, Not Just Bigger Prompts",
+      "url": "https://dev.to/samplex_283d61d7a/ai-coding-agents-need-project-memory-not-just-bigger-prompts-4pbd",
+      "reactions": 12,
+      "comments": 13,
+      "read_time": 7,
+      "user": "Serhii Zhabskyi",
+      "tag_list": [
+        "ai",
+        "opensource",
+        "devtools",
+        "programming"
+      ],
+      "published": "2026-06-24T18:51:54Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "Thank you DEV community: the Thinking Engineer Toolkit is live",
+      "url": "https://dev.to/javz/thank-you-dev-community-the-thinking-engineer-toolkit-is-live-3762",
+      "reactions": 7,
+      "comments": 0,
+      "read_time": 5,
+      "user": "Julien Avezou",
+      "tag_list": [
+        "ai",
+        "softwareengineering",
+        "developer",
+        "productivity"
+      ],
+      "published": "2026-06-25T12:58:12Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "I don't trust the LLM to classify my email. So I don't let it.",
+      "url": "https://dev.to/k08200/i-dont-trust-the-llm-to-classify-my-email-so-i-dont-let-it-55d9",
+      "reactions": 10,
+      "comments": 2,
+      "read_time": 5,
+      "user": "yongrean",
+      "tag_list": [
+        "ai",
+        "llm",
+        "architecture",
+        "opensource"
+      ],
+      "published": "2026-06-25T05:57:48Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "Stratagems #1: Mark Johnson Walked Into an AI Audit. The Benchmark Had Everything Figured Out — Except the Truth.",
+      "url": "https://dev.to/xulingfeng/stratagems-1-mark-johnson-walked-into-an-ai-audit-the-benchmark-had-everything-figured-out--adh",
+      "reactions": 29,
+      "comments": 18,
+      "read_time": 9,
+      "user": "xulingfeng",
+      "tag_list": [
+        "ai",
+        "discuss",
+        "programming",
+        "career"
+      ],
+      "published": "2026-06-24T15:58:57Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "My app didn't go \"viral\". My AWS bill did.",
+      "url": "https://dev.to/earlgreyhot1701d/my-app-didnt-go-viral-my-aws-bill-did-434h",
+      "reactions": 10,
+      "comments": 3,
+      "read_time": 7,
+      "user": "L. Cordero",
+      "tag_list": [
+        "aws",
+        "ai",
+        "learning",
+        "infrastructure"
+      ],
+      "published": "2026-06-25T03:54:05Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "How I Used Automated Red Teaming to Evaluate My AI Agent's Safety",
+      "url": "https://dev.to/morganwilliscloud/red-team-your-ai-agents-before-someone-else-does-o4i",
+      "reactions": 10,
+      "comments": 4,
+      "read_time": 10,
+      "user": "Morgan Willis",
+      "tag_list": [
+        "agents",
+        "ai",
+        "security",
+        "aws"
+      ],
+      "published": "2026-06-24T19:23:16Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "Choosing a Vector Database in 2026: pgvector vs. Pinecone vs. Qdrant vs. Weaviate vs. Milvus",
+      "url": "https://dev.to/arya_koste_5845807df94776/choosing-a-vector-database-in-2026-pgvector-vs-pinecone-vs-qdrant-vs-weaviate-vs-milvus-422k",
+      "reactions": 2,
+      "comments": 1,
+      "read_time": 9,
+      "user": "Arya Koste",
+      "tag_list": [
+        "ai",
+        "programming",
+        "database",
+        "machinelearning"
+      ],
+      "published": "2026-06-24T17:56:49Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "AI Doesn't Read Your Mind. It Reads Your Trail.",
+      "url": "https://dev.to/albz/ai-doesnt-read-your-mind-it-reads-your-trail-1phc",
+      "reactions": 1,
+      "comments": 3,
+      "read_time": 3,
+      "user": "Alberto Barrago",
+      "tag_list": [
+        "discuss",
+        "ai",
+        "programming",
+        "machinelearning"
+      ],
+      "published": "2026-06-24T17:40:01Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "LOOP ENGINEERING: TECHNICAL BLUEPRINT",
+      "url": "https://dev.to/pamuiafrika/loop-engineering-technical-blueprint-17om",
+      "reactions": 2,
+      "comments": 1,
+      "read_time": 19,
+      "user": "Pamui Afrika",
+      "tag_list": [
+        "ai",
+        "loopengineering",
+        "python",
+        "programming"
+      ],
+      "published": "2026-06-25T14:52:17Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "Traces show what your agent did - a decision ledger shows what it was allowed to do",
+      "url": "https://dev.to/whatsonyourmind/traces-show-what-your-agent-did-a-decision-ledger-shows-what-it-was-allowed-to-do-18b5",
+      "reactions": 1,
+      "comments": 9,
+      "read_time": 4,
+      "user": "Whatsonyourmind",
+      "tag_list": [
+        "ai",
+        "agents",
+        "architecture",
+        "security"
+      ],
+      "published": "2026-06-25T12:11:20Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "Humanizing Artificial Intelligence for SRE Teams: Reducing Alert Fatigue With Smarter AI Guidance",
+      "url": "https://dev.to/jjoyneriv/humanizing-artificial-intelligence-for-sre-teams-reducing-alert-fatigue-with-smarter-ai-guidance-3411",
+      "reactions": 1,
+      "comments": 2,
+      "read_time": 9,
+      "user": "James Joyner",
+      "tag_list": [
+        "sre",
+        "devops",
+        "ai",
+        "observability"
+      ],
+      "published": "2026-06-25T14:27:13Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "\"AI Gateway vs API Gateway: They Solve Different Problems",
+      "url": "https://dev.to/sahajmeet_kaur_/ai-gateway-vs-api-gateway-they-solve-different-problems-we-confused-them-for-six-months-56fe",
+      "reactions": 2,
+      "comments": 0,
+      "read_time": 7,
+      "user": "Sahajmeet Kaur",
+      "tag_list": [
+        "ai",
+        "devops",
+        "llm",
+        "mlops"
+      ],
+      "published": "2026-06-25T06:30:00Z",
+      "mined_at": "2026-06-25"
+    },
+    {
+      "title": "One Agent or Many? Orchestrating AI Agents Without the Mess",
+      "url": "https://dev.to/lovestaco/one-agent-or-many-orchestrating-ai-agents-without-the-mess-1g1l",
+      "reactions": 33,
+      "comments": 3,
+      "read_time": 4,
+      "user": "Athreya aka Maneshwar",
+      "tag_list": [
+        "ai",
+        "programming",
+        "webdev",
+        "beginners"
+      ],
+      "published": "2026-06-25T17:44:06Z",
+      "mined_at": "2026-06-26"
+    },
+    {
+      "title": "1,200 Applications. 4 Offers. Here's What Actually Got Me the Product-Based Role",
+      "url": "https://dev.to/varshithvhegde/1200-applications-4-offers-heres-what-actually-got-me-the-product-based-role-10mp",
+      "reactions": 7,
+      "comments": 0,
+      "read_time": 5,
+      "user": "Varshith V Hegde",
+      "tag_list": [
+        "career",
+        "ai",
+        "programming",
+        "productivity"
+      ],
+      "published": "2026-06-26T06:36:53Z",
+      "mined_at": "2026-06-26"
+    },
+    {
+      "title": "Functional doesn't mean correct. That's the biggest risk with AI-generated code.",
+      "url": "https://dev.to/cyclopt_dimitrisk/functional-doesnt-mean-correct-thats-the-biggest-risk-with-ai-generated-code-29dh",
+      "reactions": 4,
+      "comments": 7,
+      "read_time": 3,
+      "user": "Dimitris Kyrkos ",
+      "tag_list": [
+        "programming",
+        "ai",
+        "discuss",
+        "webdev"
+      ],
+      "published": "2026-06-26T06:17:15Z",
+      "mined_at": "2026-06-26"
+    },
+    {
+      "title": "AI is not replacing developers anytime soon",
+      "url": "https://dev.to/czmirek/ai-is-not-replacing-developers-anytime-soon-2l26",
+      "reactions": 2,
+      "comments": 0,
+      "read_time": 2,
+      "user": "Miroslav Thompson",
+      "tag_list": [
+        "ai",
+        "career",
+        "discuss",
+        "productivity"
+      ],
+      "published": "2026-06-26T06:39:13Z",
+      "mined_at": "2026-06-26"
+    },
+    {
+      "title": "Three Loops, No Ship",
+      "url": "https://dev.to/vystartasv/three-loops-no-ship-2pg0",
+      "reactions": 0,
+      "comments": 0,
+      "read_time": 2,
+      "user": "Vilius",
+      "tag_list": [
+        "ai",
+        "opensource",
+        "agents",
+        "localllms"
+      ],
+      "published": "2026-06-25T21:59:12Z",
+      "mined_at": "2026-06-26"
+    },
+    {
+      "title": "How to onboard an existing project with AI tools",
+      "url": "https://dev.to/vystartasv/how-to-onboard-an-existing-project-with-ai-tools-270l",
+      "reactions": 0,
+      "comments": 0,
+      "read_time": 8,
+      "user": "Vilius",
+      "tag_list": [
+        "ai",
+        "opensource",
+        "tutorial",
+        "agents"
+      ],
+      "published": "2026-06-26T08:39:33Z",
+      "mined_at": "2026-06-26"
+    },
+    {
+      "title": "The hard part of my AI agent wasn't doing the work, it was planning it",
+      "url": "https://dev.to/abdullahsaad5/the-hard-part-of-my-ai-agent-wasnt-doing-the-work-it-was-planning-it-n0k",
+      "reactions": 2,
+      "comments": 5,
+      "read_time": 10,
+      "user": "Syed Abdullah Saad",
+      "tag_list": [
+        "ai",
+        "agents",
+        "programming",
+        "architecture"
+      ],
+      "published": "2026-06-25T14:15:47Z",
+      "mined_at": "2026-06-26"
+    },
+    {
+      "title": "MLOps for LLM: A Case Study on Dresscode",
+      "url": "https://dev.to/saad4software/mlops-for-llm-a-case-study-on-dresscode-3joj",
+      "reactions": 0,
+      "comments": 0,
+      "read_time": 21,
+      "user": "Saad Alkentar",
+      "tag_list": [
+        "mlops",
+        "llm",
+        "gemma",
+        "ai"
+      ],
+      "published": "2026-06-25T10:33:27Z",
+      "mined_at": "2026-06-26"
+    },
+    {
+      "title": "I built a Reddit reply-bot to find posts worth answering. Then I deleted the part that posts.",
+      "url": "https://dev.to/greymothjp/i-built-a-reddit-reply-bot-to-find-posts-worth-answering-then-i-deleted-the-part-that-posts-oma",
+      "reactions": 1,
+      "comments": 0,
+      "read_time": 3,
+      "user": "greymoth",
+      "tag_list": [
+        "opensource",
+        "indiehackers",
+        "ai",
+        "webdev"
+      ],
+      "published": "2026-06-25T19:00:50Z",
+      "mined_at": "2026-06-26"
+    },
+    {
+      "title": "I Let My AI Agent Build a Bedrock RAG Knowledge Base, Here Are the 2 Mistakes the AWS Agent Toolkit Caught",
+      "url": "https://dev.to/raabdahl/i-let-my-ai-agent-build-a-bedrock-rag-knowledge-base-here-are-the-2-mistakes-the-aws-agent-toolkit-3l49",
+      "reactions": 1,
+      "comments": 0,
+      "read_time": 5,
+      "user": "Saurabh \"Rob\" Dahal",
+      "tag_list": [
+        "aws",
+        "ai",
+        "agentskills",
+        "bedrock"
+      ],
+      "published": "2026-06-25T18:29:01Z",
+      "mined_at": "2026-06-26"
+    },
+    {
+      "title": "AI Systems Need Evidence, Not Just Observability",
+      "url": "https://dev.to/ntctech/ai-systems-need-evidence-not-just-observability-3cpp",
+      "reactions": 1,
+      "comments": 3,
+      "read_time": 5,
+      "user": "NTCTech",
+      "tag_list": [
+        "ai",
+        "infrastructure",
+        "governance",
+        "agenticai"
+      ],
+      "published": "2026-06-25T12:06:03Z",
+      "mined_at": "2026-06-26"
+    },
+    {
+      "title": "AI Is Too Good at Coding - So I Built Something to Keep the Why (and Make It Scale)",
+      "url": "https://dev.to/karthickramachandran/ai-is-too-good-at-coding-so-i-built-something-to-keep-the-why-and-make-it-scale-1hmf",
+      "reactions": 1,
+      "comments": 0,
+      "read_time": 6,
+      "user": "Karthick",
+      "tag_list": [
+        "ai",
+        "claude",
+        "cli",
+        "opensource"
+      ],
+      "published": "2026-06-25T19:35:36Z",
+      "mined_at": "2026-06-26"
+    },
+    {
+      "title": "Your AI-tool usage is invisible. Here are 4 tiny local tools to see it.",
+      "url": "https://dev.to/greymothjp/your-ai-tool-usage-is-invisible-here-are-4-tiny-local-tools-to-see-it-2oc4",
+      "reactions": 1,
+      "comments": 0,
+      "read_time": 5,
+      "user": "greymoth",
+      "tag_list": [
+        "claude",
+        "ai",
+        "opensource",
+        "productivity"
+      ],
+      "published": "2026-06-25T15:49:11Z",
+      "mined_at": "2026-06-26"
+    },
+    {
+      "title": "AI System Design Interview Questions: ChatGPT, RAG, LLM Inference, and Agents",
+      "url": "https://dev.to/arslan_ah/ai-system-design-interview-questions-chatgpt-rag-llm-inference-and-agents-1doi",
+      "reactions": 1,
+      "comments": 0,
+      "read_time": 14,
+      "user": "Arslan Ahmad",
+      "tag_list": [
+        "ai",
+        "rag",
+        "chatgpt",
+        "claude"
+      ],
+      "published": "2026-06-25T11:38:22Z",
+      "mined_at": "2026-06-26"
+    },
+    {
+      "title": "The New Code: Why Specifications Will Replace Programming",
+      "url": "https://dev.to/bredmond1019/the-new-code-why-specifications-will-replace-programming-58bj",
+      "reactions": 0,
+      "comments": 0,
+      "read_time": 8,
+      "user": "bredmond1019",
+      "tag_list": [
+        "ai",
+        "architecture",
+        "devtools",
+        "programming"
+      ],
+      "published": "2026-06-25T15:38:28Z",
+      "mined_at": "2026-06-26"
+    },
+    {
+      "title": "Building SIBYL SYSTEM with Qwen Cloud — an engineer’s journey",
+      "url": "https://dev.to/michaelinzo/building-sibyl-system-with-qwen-cloud-an-engineers-journey-1fo0",
+      "reactions": 5,
+      "comments": 0,
+      "read_time": 4,
+      "user": "Michael G. Inso",
+      "tag_list": [
+        "ai",
+        "qwencloud",
+        "medo",
+        "webdev"
+      ],
+      "published": "2026-06-25T14:05:47Z",
+      "mined_at": "2026-06-26"
+    },
+    {
+      "title": "Stop using the model as your memory",
+      "url": "https://dev.to/greymothjp/stop-using-the-model-as-your-memory-4nbi",
+      "reactions": 2,
+      "comments": 0,
+      "read_time": 3,
+      "user": "greymoth",
+      "tag_list": [
+        "ai",
+        "claudecode",
+        "agents",
+        "productivity"
+      ],
+      "published": "2026-06-26T06:41:22Z",
+      "mined_at": "2026-06-26"
+    }
+  ],
+  "last_mined": "2026-09-29"
+}

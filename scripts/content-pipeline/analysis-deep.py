@@ -330,8 +330,9 @@ def generate_analysis_post():
     # Call MiniMax with extended token budget
     key = load_minimax_key()
     if not key:
-        log("No MiniMax key — cannot generate analysis")
-        return None
+        # Not a dead end. The helper falls back to a local model when
+        # MiniMax is unreachable, so the analysis can still be written.
+        log("No MiniMax key — falling back to a local model")
 
     system_prompt, user_prompt = build_analysis_prompt(topic, family)
     result = minimax_generate(

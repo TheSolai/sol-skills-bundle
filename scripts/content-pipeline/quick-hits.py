@@ -12,7 +12,7 @@ Usage:
     python3 quick-hits.py --date 2026-11-09   # backfill a missed day
 """
 
-import sys, os, json, datetime, urllib.request, urllib.parse, re, fcntl, contextlib
+import sys, os, json, datetime, urllib.request, urllib.parse, re, fcntl, contextlib, time
 from pathlib import Path
 import sys as _sys
 _sys.path.insert(0, "/Users/amre/Projects/sol-skills-bundle/scripts/content-pipeline")
@@ -111,8 +111,9 @@ def llm_generate(prompt: str, system: str = "", max_tokens: int = 6000) -> str |
     """Generate text via MiniMax, or return None for template fallback."""
     keys = load_minimax_key_candidates()
     if not keys:
-        print("[llm] No MiniMax key available — using template fallback")
-        return None
+        # Not a dead end. The helper falls back to a local model when
+        # MiniMax is unreachable, so the briefing can still be written.
+        print("[llm] No MiniMax key available — falling back to a local model")
     try:
         # The helper tries every known key and every known model in turn, and
         # prints the reason when all of them fail — so a degraded run is
@@ -120,7 +121,7 @@ def llm_generate(prompt: str, system: str = "", max_tokens: int = 6000) -> str |
         result = minimax_generate(prompt, api_key=keys[0], max_tokens=max_tokens, system=system)
 
         if result:
-            print(f"[llm] ✅ MiniMax ({len(result.split())} words)")
+            print(f"[llm] ✅ Generated ({len(result.split())} words)")
             return result
         print("[llm] MiniMax returned nothing — using template fallback")
     except Exception as e:
@@ -137,6 +138,49 @@ def llm_generate(prompt: str, system: str = "", max_tokens: int = 6000) -> str |
 # test_ai_filter.py for the regression tests.
 
 
+class FetchError(RuntimeError):
+    """A source could not be fetched at all, even after every retry.
+
+    WHY (2026-11-23): this is what makes a dead network distinguishable
+    from a day with no news. The Nov 20 run fetched nothing because DNS
+    was down, `build_quick_hits()` returned None, and the caller printed
+    "Failed to generate content: None" and exited 0 — the lost day read
+    exactly like a clean skip. A fetch that FAILS must raise so the
+    caller can fail loudly; a fetch that SUCCEEDS with an empty list is
+    just an empty day.
+    """
+
+
+def _http_get_json(url, timeout, attempts=3, base_delay=2.0):
+    """GET a JSON URL, retrying transient failures with linear backoff.
+
+    WHY (2026-11-23): on 2026-11-20 the 07:05 launchd run fetched nothing
+    because DNS was down, and the briefing for that day was silently lost —
+    the run printed "No stories fetched — skipping." and exited 0. The
+    sibling script `run-daily.py` got the same treatment on 2026-11-21
+    (see OPERATIONS.md, "Quick Hits still cannot tell a dead fetch from an
+    empty one"); this script had not.
+
+    The retry budget differs by call site: a source list is fatal without
+    it, so it gets the full three attempts. A single HN story item failing
+    is survivable — the loop simply skips it — so items get two attempts
+    and a shorter delay, keeping a healthy run fast.
+    """
+    last_exc = None
+    for attempt in range(1, attempts + 1):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "SolAI/1.0"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read())
+        except Exception as e:
+            last_exc = e
+            if attempt < attempts:
+                delay = base_delay * attempt
+                print(f"[fetch] Attempt {attempt}/{attempts} failed ({e}) — retrying in {delay:.0f}s")
+                time.sleep(delay)
+    raise last_exc
+
+
 def fetch_hn_ai_stories(limit=30, target=None):
     """Fetch HN top stories, return AI-filtered list.
 
@@ -150,33 +194,32 @@ def fetch_hn_ai_stories(limit=30, target=None):
         return _fetch_hn_ai_stories_for_date(target)
 
     try:
-        req = urllib.request.Request(
-            "https://hacker-news.firebaseio.com/v0/topstories.json",
-            headers={"User-Agent": "SolAI/1.0"}
+        ids = _http_get_json(
+            "https://hacker-news.firebaseio.com/v0/topstories.json", timeout=10
         )
-        with urllib.request.urlopen(req, timeout=10) as r:
-            ids = json.loads(r.read())
     except Exception as e:
-        print(f"[hn] Failed to fetch HN stories: {e}")
-        return []
+        raise FetchError(f"HN story list: {e}") from e
 
     stories = []
     cutoff = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=36)
     cutoff_ts = cutoff.timestamp()
+    item_failures = 0
+    items_read = 0
 
     for story_id in ids[:limit]:
         try:
-            req = urllib.request.Request(
+            story = _http_get_json(
                 f"https://hacker-news.firebaseio.com/v0/item/{story_id}.json",
-                headers={"User-Agent": "SolAI/1.0"}
+                timeout=5,
+                attempts=2,
+                base_delay=0.5,
             )
-            with urllib.request.urlopen(req, timeout=5) as r:
-                story = json.loads(r.read())
+            items_read += 1
             if not story or not story.get("title"):
                 continue
             # Only recent-ish stories
-            time = story.get("time", 0)
-            if time and time < cutoff_ts:
+            posted_at = story.get("time", 0)
+            if posted_at and posted_at < cutoff_ts:
                 continue
             if not is_ai_title(story["title"]):
                 continue
@@ -188,9 +231,16 @@ def fetch_hn_ai_stories(limit=30, target=None):
                 "comments": story.get("descendants", 0),
                 "by": story.get("by", ""),
             })
-        except Exception:
-            pass
+        except FetchError:
+            item_failures += 1
+            continue
     stories.sort(key=lambda s: s["score"] + s["comments"] * 0.5, reverse=True)
+
+    # Every item failing is a dead fetch, not an empty day. The list came
+    # back but not one of its items could be read, so the network died
+    # mid-run — the same condition that lost the Nov 20 briefing.
+    if ids and items_read == 0 and item_failures:
+        raise FetchError(f"HN story items: all {item_failures} reads failed")
     return stories[:8]
 
 
@@ -214,12 +264,9 @@ def _fetch_hn_ai_stories_for_date(target, limit=30):
             "hitsPerPage": str(limit),
         }
         url = HN_ALGOLIA + "?" + urllib.parse.urlencode(params)
-        req = urllib.request.Request(url, headers={"User-Agent": "SolAI/1.0"})
-        with urllib.request.urlopen(req, timeout=20) as r:
-            data = json.loads(r.read())
+        data = _http_get_json(url, timeout=20)
     except Exception as e:
-        print(f"[hn] Failed to fetch HN stories for {target:%Y-%m-%d}: {e}")
-        return []
+        raise FetchError(f"HN stories for {target:%Y-%m-%d}: {e}") from e
 
     stories = []
     for hit in data.get("hits", []):
@@ -262,23 +309,21 @@ def fetch_devto_articles(limit=10, target=None):
             ) % (limit, start, end)
         else:
             url = f"https://dev.to/api/articles?tag=ai&per_page={limit}&top=1"
-        req = urllib.request.Request(url, headers={"User-Agent": "SolAI/1.0"})
-        with urllib.request.urlopen(req, timeout=15) as r:
-            articles = json.loads(r.read())
-        return [
-            {
-                "title": a["title"],
-                "url": a["url"],
-                "reactions": a.get("public_reactions_count", 0),
-                "comments": a.get("comments_count", 0),
-                "read_time": a.get("reading_time_minutes", 1),
-                "user": a.get("user", {}).get("name", "unknown"),
-            }
-            for a in articles if a.get("title")
-        ]
+        articles = _http_get_json(url, timeout=15)
     except Exception as e:
-        print(f"[devto] Failed to fetch dev.to articles: {e}")
-        return []
+        raise FetchError(f"dev.to articles: {e}") from e
+
+    return [
+        {
+            "title": a["title"],
+            "url": a["url"],
+            "reactions": a.get("public_reactions_count", 0),
+            "comments": a.get("comments_count", 0),
+            "read_time": a.get("reading_time_minutes", 1),
+            "user": a.get("user", {}).get("name", "unknown"),
+        }
+        for a in articles if a.get("title")
+    ]
 
 
 # A line that is nothing but a signature: optional dashes/markdown, the name,
@@ -642,11 +687,44 @@ def main(argv: list[str] | None = None):
             print(f"[quick-hits] Already published: {post_path.name} — skipping")
             return
 
-        hn_stories = fetch_hn_ai_stories(limit=30, target=target)
+        # A fetch that FAILED is not the same as a fetch that succeeded and
+        # returned nothing.
+        #
+        # WHY (2026-11-23): on 2026-11-20 the 07:05 launchd run had no DNS.
+        # Both fetches returned [], `build_quick_hits()` returned None, and
+        # the run printed "Failed to generate content: None" and exited 0 —
+        # a lost day that read exactly like a clean skip. The sibling script
+        # `run-daily.py` had already been fixed this way on 2026-11-21;
+        # see OPERATIONS.md, "Quick Hits still cannot tell a dead fetch from
+        # an empty one".
+        #
+        # So the fetch failures are collected and the run fails loudly if
+        # nothing could be fetched at all. A dedupe skip ("every candidate
+        # story is already covered") is still a clean exit 0 — that is the
+        # shared registry working, not a failure.
+        fetch_errors = []
+        try:
+            hn_stories = fetch_hn_ai_stories(limit=30, target=target)
+        except FetchError as e:
+            print(f"[hn] ❌ {e}")
+            fetch_errors.append(f"hn: {e}")
+            hn_stories = []
         print(f"[quick-hits] Fetched {len(hn_stories)} HN AI stories")
 
-        devto_articles = fetch_devto_articles(limit=10, target=target)
+        try:
+            devto_articles = fetch_devto_articles(limit=10, target=target)
+        except FetchError as e:
+            print(f"[devto] ❌ {e}")
+            fetch_errors.append(f"devto: {e}")
+            devto_articles = []
         print(f"[quick-hits] Fetched {len(devto_articles)} dev.to articles")
+
+        if fetch_errors and not hn_stories and not devto_articles:
+            print("[quick-hits] ❌ FATAL: no stories could be fetched — nothing can be published today.")
+            for err in fetch_errors:
+                print(f"[quick-hits] ❌   {err}")
+            print("[quick-hits] ❌ Re-run this script to retry.")
+            return 1
 
         # Stories that are already published, or that another series has
         # already claimed today, are not candidates.

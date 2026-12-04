@@ -20,3 +20,6 @@ __pycache__/
 # registry is only meaningful for the day it was written; it is rebuilt
 # from scratch each day.
 scripts/content-pipeline/state/
+*.pyc
+.pytest_cache/
+node_modules/

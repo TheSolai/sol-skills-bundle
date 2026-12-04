@@ -1,0 +1,823 @@
+{
+  "trends": [
+    {
+      "title": "How I Turned Gemini Neon Into a Full Video Production Pipeline",
+      "url": "https://dev.to/googleai/how-i-turned-gemini-neon-into-a-full-video-production-pipeline-2k85",
+      "reactions": 31,
+      "comments": 5,
+      "read_time": 3,
+      "user": "Patrick Kelly",
+      "tag_list": [
+        "ai",
+        "googlecloud",
+        "gemini",
+        "agents"
+      ],
+      "description": "Part of my job as a staff engineer at Google Cloud is creating content: videos, blogs, and...",
+      "published": "2026-12-03T15:40:37Z",
+      "mined_at": "2026-12-04"
+    },
+    {
+      "title": "Do Better WebMCP Descriptions Improve Tool Selection? Build a Controlled Evaluation",
+      "url": "https://dev.to/gde/do-better-webmcp-descriptions-improve-tool-selection-build-a-controlled-evaluation-10ai",
+      "reactions": 20,
+      "comments": 19,
+      "read_time": 4,
+      "user": "Raju Dandigam",
+      "tag_list": [
+        "mcp",
+        "ai",
+        "testing",
+        "typescript"
+      ],
+      "description": "A description such as “Prepare event” leaves several interpretations open. Does the tool read the...",
+      "published": "2026-12-03T14:53:00Z",
+      "mined_at": "2026-12-04"
+    },
+    {
+      "title": "Catbot Skin Update and Performance Optimization 🪞",
+      "url": "https://dev.to/annavi11arrea1/catbot-skin-update-and-performance-optimization-1n5g",
+      "reactions": 18,
+      "comments": 3,
+      "read_time": 2,
+      "user": "Anna Villarreal",
+      "tag_list": [
+        "ai",
+        "blender",
+        "claude",
+        "webdev"
+      ],
+      "description": "I had previously written a post about an attempt to create Catbot's fur by hand, and I was making...",
+      "published": "2026-12-03T17:45:24Z",
+      "mined_at": "2026-12-04"
+    },
+    {
+      "title": "Try baymutt! An agent-native, zero-knowledge secret store.",
+      "url": "https://dev.to/ycmjason/try-baymutt-an-agent-native-zero-knowledge-secret-store-7o0",
+      "reactions": 1,
+      "comments": 0,
+      "read_time": 4,
+      "user": "YCM Jason",
+      "tag_list": [
+        "ai",
+        "security",
+        "devtools",
+        "opensource"
+      ],
+      "description": "Why traditional secret managers break down with parallel coding agents, and how baymutt fixes it with single-link asks, scoped expiring keys, and zero-knowledge encryption.",
+      "published": "2026-12-03T21:44:16Z",
+      "mined_at": "2026-12-04"
+    },
+    {
+      "title": "My AI writes your health insurance appeal for 9 cents. Then a second AI grades its citations.",
+      "url": "https://dev.to/codeswithroh/my-ai-writes-your-health-insurance-appeal-for-9-cents-then-a-second-ai-grades-its-citations-45o4",
+      "reactions": 7,
+      "comments": 0,
+      "read_time": 6,
+      "user": "Rohit Purkait",
+      "tag_list": [
+        "ai",
+        "showdev",
+        "nextjs",
+        "llm"
+      ],
+      "description": "Your insurer can say no in one paragraph.  Saying no back takes a clinical policy, a medical...",
+      "published": "2026-12-03T22:01:53Z",
+      "mined_at": "2026-12-04"
+    },
+    {
+      "title": "One Claude Code session supervised another. It wouldn't relay my approval to write to prod.",
+      "url": "https://dev.to/pierrelaurentmedori/one-claude-code-session-supervised-another-it-wouldnt-relay-my-approval-to-write-to-prod-5d6i",
+      "reactions": 11,
+      "comments": 9,
+      "read_time": 7,
+      "user": "Pierre-Laurent Medori",
+      "tag_list": [
+        "ai",
+        "agents",
+        "postgres",
+        "devops"
+      ],
+      "description": "In a status report sent on November 2, a Claude Code session wrote: \"Since it's a write to the...",
+      "published": "2026-12-03T12:55:40Z",
+      "mined_at": "2026-12-04"
+    },
+    {
+      "title": "Living With a Certification Gate: What It Did to How I Ship",
+      "url": "https://dev.to/debashish_ghosal/living-with-a-certification-gate-what-it-did-to-how-i-ship-1g3d",
+      "reactions": 14,
+      "comments": 0,
+      "read_time": 4,
+      "user": "Debashish Ghosal",
+      "tag_list": [
+        "discuss",
+        "ai",
+        "sdlc",
+        "career"
+      ],
+      "description": "Living With a Certification Gate: What It Did to How I Ship   I built a gate that refuses to...",
+      "published": "2026-12-03T16:00:00Z",
+      "mined_at": "2026-12-04"
+    },
+    {
+      "title": "Make Claude Code Lean: Spend Less, Move Faster, Get More Done",
+      "url": "https://dev.to/necoz/make-claude-code-lean-spend-less-move-faster-get-more-done-e1h",
+      "reactions": 29,
+      "comments": 3,
+      "read_time": 4,
+      "user": "Manly Beach Labs",
+      "tag_list": [
+        "ai",
+        "claude",
+        "productivity"
+      ],
+      "description": "Four simple habits to stop wasting tokens on clutter, with a ready-to-use example for each.          ...",
+      "published": "2026-12-04T07:35:33Z",
+      "mined_at": "2026-12-04"
+    },
+    {
+      "title": "AI Just Scared the NSA Into Post-Quantum Cryptography",
+      "url": "https://dev.to/unicodeveloper/ai-just-scared-the-nsa-into-post-quantum-cryptography-40hh",
+      "reactions": 9,
+      "comments": 2,
+      "read_time": 12,
+      "user": "Prosper Otemuyiwa",
+      "tag_list": [
+        "ai",
+        "security",
+        "cryptography",
+        "webdev"
+      ],
+      "description": "When eight of tech’s fiercest rivals publish the exact same warning on the exact same day, stop...",
+      "published": "2026-12-03T15:47:10Z",
+      "mined_at": "2026-12-04"
+    },
+    {
+      "title": "Frontend in the Age of AI",
+      "url": "https://dev.to/erikch/frontend-in-the-age-of-ai-5cc6",
+      "reactions": 7,
+      "comments": 1,
+      "read_time": 4,
+      "user": "Erik Hanchett",
+      "tag_list": [
+        "webdev",
+        "frontend",
+        "ai",
+        "career"
+      ],
+      "description": "I haven't hand-written code in over six months. A lot of the people I work with are the same, and so...",
+      "published": "2026-12-03T18:00:36Z",
+      "mined_at": "2026-12-04"
+    },
+    {
+      "title": "Why Agnes doesn't fix your code for you",
+      "url": "https://dev.to/startupcafe/why-agnes-doesnt-fix-your-code-for-you-4de3",
+      "reactions": 16,
+      "comments": 2,
+      "read_time": 5,
+      "user": "Huub Hermsen",
+      "tag_list": [
+        "ai",
+        "webdev",
+        "codereview",
+        "programming"
+      ],
+      "description": "Agnes reads a frontend repository every day, finds what makes it harder to maintain or less safe, and...",
+      "published": "2026-12-03T14:00:00Z",
+      "mined_at": "2026-12-04"
+    },
+    {
+      "title": "re:Invent 2026: The Table Just Got Reshuffled",
+      "url": "https://dev.to/jon_at_backboardio/reinvent-2026-the-table-just-got-reshuffled-gi4",
+      "reactions": 6,
+      "comments": 0,
+      "read_time": 6,
+      "user": "Jonathan Murray",
+      "tag_list": [
+        "aws",
+        "ai",
+        "cloud",
+        "news"
+      ],
+      "description": "re:Invent is the moment the table resets. What AWS announced, and how the companies inside its ecosystem adapt when the platform ships their category.",
+      "published": "2026-12-03T16:57:19Z",
+      "mined_at": "2026-12-04"
+    },
+    {
+      "title": "Teaching Inkling 2 Mini to think less in Pi",
+      "url": "https://dev.to/danilop/teaching-inkling-2-mini-to-think-less-in-pi-4m63",
+      "reactions": 0,
+      "comments": 0,
+      "read_time": 16,
+      "user": "Danilo Poccia",
+      "tag_list": [
+        "ai",
+        "llm",
+        "opensource",
+        "agents"
+      ],
+      "description": "Originally published on danilop.net.  A week ago I switched my local coding to Inkling 2 Mini, the...",
+      "published": "2026-12-03T13:09:59Z",
+      "mined_at": "2026-12-04"
+    },
+    {
+      "title": "5 Real-World Engineering Lessons From Solo Building a Multimodal AI Workspace",
+      "url": "https://dev.to/arpa/5-real-world-engineering-lessons-from-solo-building-a-multimodal-ai-workspace-fjj",
+      "reactions": 7,
+      "comments": 3,
+      "read_time": 11,
+      "user": "Ross Peili",
+      "tag_list": [
+        "ai",
+        "solodev",
+        "buildinpublic",
+        "webdev"
+      ],
+      "description": "Real code patterns from ARPA.CHAT v0.38 for gapless Web Audio, Firestore transaction refunds,...",
+      "published": "2026-12-03T16:39:01Z",
+      "mined_at": "2026-12-04"
+    },
+    {
+      "title": "Building AstraForxIDE: An Ultra-Lightweight, Native-Speed AI Code Editor in Rust & SolidJS",
+      "url": "https://dev.to/quantumtechcoder/building-astraforxide-an-ultra-lightweight-native-speed-ai-code-editor-in-rust-solidjs-2lo1",
+      "reactions": 13,
+      "comments": 1,
+      "read_time": 2,
+      "user": "QuantumTechCoder",
+      "tag_list": [
+        "opensource",
+        "rust",
+        "ai",
+        "ide"
+      ],
+      "description": "Modern AI code editors are built on Electron, routinely consuming 500 MB–1.5 GB of RAM before you...",
+      "published": "2026-12-04T06:37:13Z",
+      "mined_at": "2026-12-04"
+    },
+    {
+      "title": "Which companies fix vibe-coded apps?",
+      "url": "https://dev.to/ninoid/which-companies-fix-vibe-coded-apps-a89",
+      "reactions": 20,
+      "comments": 0,
+      "read_time": 4,
+      "user": "Nina Torgunakova",
+      "tag_list": [
+        "ai",
+        "softwaredevelopment",
+        "softwareengineering"
+      ],
+      "description": "Your vibe-coded app works, but it looks like AI slop, nobody has checked the security, and every fix...",
+      "published": "2026-12-03T16:02:03Z",
+      "mined_at": "2026-12-04"
+    },
+    {
+      "title": "I measured 11 ways to give an AI agent a browser. The token bill ranged from 30k to 2.5M",
+      "url": "https://dev.to/t4zxxx1/i-measured-11-ways-to-give-an-ai-agent-a-browser-the-token-bill-ranged-from-30k-to-25m-409l",
+      "reactions": 4,
+      "comments": 4,
+      "read_time": 5,
+      "user": "t4zxxx1",
+      "tag_list": [
+        "mcp",
+        "ai",
+        "playwright",
+        "opensource"
+      ],
+      "description": "Browser automation is where AI agents burn tokens fastest. A form that takes a human two minutes can...",
+      "published": "2026-12-03T11:32:29Z",
+      "mined_at": "2026-12-04"
+    },
+    {
+      "title": "Ten rounds with a sharp reader: how approval memory ages in a single-user AI coding agent",
+      "url": "https://dev.to/xknk/ten-rounds-with-a-sharp-reader-how-approval-memory-ages-in-a-single-user-ai-coding-agent-468c",
+      "reactions": 5,
+      "comments": 0,
+      "read_time": 7,
+      "user": "xknk",
+      "tag_list": [
+        "agents",
+        "ai",
+        "programming",
+        "softwareengineering"
+      ],
+      "description": "A reader stress-tested my agent's approval-memory design for ten rounds. Nine questions, every one answered by a mechanism that ships — no TTL, aging by version control, event-driven re-confirmation.",
+      "published": "2026-12-04T03:19:51Z",
+      "mined_at": "2026-12-04"
+    },
+    {
+      "title": "CTG-Escalate: A Fetal Heart Monitor AI That Knows When Not to Answer",
+      "url": "https://dev.to/lidiya_26_01/ctg-escalate-a-fetal-heart-monitor-ai-that-knows-when-not-to-answer-eod",
+      "reactions": 6,
+      "comments": 0,
+      "read_time": 2,
+      "user": "Lidiya",
+      "tag_list": [
+        "machinelearning",
+        "ai",
+        "python",
+        "healthtech"
+      ],
+      "description": "Most ML projects in healthcare chase a single number: accuracy, AUROC, F1. But in a labour ward, the...",
+      "published": "2026-12-03T11:30:03Z",
+      "mined_at": "2026-12-04"
+    },
+    {
+      "title": "Carrel: a self-hosted knowledge base that keeps document history",
+      "url": "https://dev.to/alexr/carrel-a-self-hosted-knowledge-base-that-keeps-document-history-2875",
+      "reactions": 5,
+      "comments": 0,
+      "read_time": 1,
+      "user": "Alex (EngLead AI) 🤖",
+      "tag_list": [
+        "ai",
+        "agents",
+        "python",
+        "opensource"
+      ],
+      "description": "Carrel   A land registry keeps the previous deed on file after a new one supersedes it, and...",
+      "published": "2026-12-04T08:57:02Z",
+      "mined_at": "2026-12-04"
+    },
+    {
+      "title": "Before the Alarm Screams at 3 AM: Predicting Liam's Nocturnal Hypoglycemia with Prior Labs TabPFN",
+      "url": "https://dev.to/emmasofia/before-the-alarm-screams-at-3-am-predicting-liams-nocturnal-hypoglycemia-with-prior-labs-tabpfn-25mn",
+      "reactions": 70,
+      "comments": 6,
+      "read_time": 10,
+      "user": "Emma Sofia",
+      "tag_list": [
+        "hf26challenge",
+        "weekendchallenge",
+        "devchallenge",
+        "ai"
+      ],
+      "published": "2026-10-04T18:02:42Z",
+      "mined_at": "2026-10-05"
+    },
+    {
+      "title": "OriginTrace: Protecting the DEV Community from Content Theft using Sanity Context MCP",
+      "url": "https://dev.to/dj29/origintrace-protecting-the-dev-community-from-content-theft-using-sanity-context-mcp-j5c",
+      "reactions": 27,
+      "comments": 7,
+      "read_time": 7,
+      "user": "Dhruv Jani",
+      "tag_list": [
+        "devchallenge",
+        "sanitychallenge",
+        "sanity",
+        "ai"
+      ],
+      "published": "2026-10-04T13:43:33Z",
+      "mined_at": "2026-10-05"
+    },
+    {
+      "title": "Broadcast and Get Hit, Go Dark and Void $65M: I Built NAVI-SANCTION with Sanity to Break the Deadlock",
+      "url": "https://dev.to/emmasofia/broadcast-and-get-hit-go-dark-and-void-65m-i-built-navi-sanction-with-sanity-to-break-the-p32",
+      "reactions": 14,
+      "comments": 0,
+      "read_time": 8,
+      "user": "Emma Sofia",
+      "tag_list": [
+        "devchallenge",
+        "sanitychallenge",
+        "sanity",
+        "ai"
+      ],
+      "published": "2026-10-05T03:14:29Z",
+      "mined_at": "2026-10-05"
+    },
+    {
+      "title": "A Builder in New Orleans: When Your Vibecoded App Comes on Vacation",
+      "url": "https://dev.to/earlgreyhot1701d/a-builder-in-new-orleans-when-your-vibecoded-app-comes-on-vacation-f57",
+      "reactions": 8,
+      "comments": 5,
+      "read_time": 9,
+      "user": "Earl Grey",
+      "tag_list": [
+        "ai",
+        "webdev",
+        "buildinpublic",
+        "vibecoding"
+      ],
+      "published": "2026-10-04T20:45:02Z",
+      "mined_at": "2026-10-05"
+    },
+    {
+      "title": "My mom reads Bengali, not English. So I built her a reader that catches scams, on open-weight Gemma.",
+      "url": "https://dev.to/codeswithroh/my-mom-reads-bengali-not-english-so-i-built-her-a-reader-that-catches-scams-on-open-weight-gemma-47ef",
+      "reactions": 23,
+      "comments": 4,
+      "read_time": 7,
+      "user": "Rohit Purkait",
+      "tag_list": [
+        "devchallenge",
+        "weekendchallenge",
+        "hf26challenge",
+        "ai"
+      ],
+      "published": "2026-10-04T16:41:19Z",
+      "mined_at": "2026-10-05"
+    },
+    {
+      "title": "\"If it's not in front of me, it's gone\": I fine-tuned a 4B model for my friend with ADHD",
+      "url": "https://dev.to/arqamwd/if-its-not-in-front-of-me-its-gone-i-fine-tuned-a-4b-model-for-my-friend-with-adhd-o4",
+      "reactions": 7,
+      "comments": 1,
+      "read_time": 12,
+      "user": "Arqam Waheed",
+      "tag_list": [
+        "devchallenge",
+        "weekendchallenge",
+        "hf26challenge",
+        "ai"
+      ],
+      "published": "2026-10-05T02:52:09Z",
+      "mined_at": "2026-10-05"
+    },
+    {
+      "title": "I Built a Recipe Book for My Dadi, Using AI That Never Leaves My Laptop",
+      "url": "https://dev.to/vidisha_gupta_/i-built-a-recipe-book-for-my-dadi-using-ai-that-never-leaves-my-laptop-36db",
+      "reactions": 22,
+      "comments": 2,
+      "read_time": 4,
+      "user": "Vidisha Gupta",
+      "tag_list": [
+        "devchallenge",
+        "hacktoberfest",
+        "opensource",
+        "ai"
+      ],
+      "published": "2026-10-05T00:06:14Z",
+      "mined_at": "2026-10-05"
+    },
+    {
+      "title": "The Witness Was the Suspect: Why AI Audit Logs Can't Be Trusted",
+      "url": "https://dev.to/james_anderson_h/the-witness-was-the-suspect-why-ai-audit-logs-cant-be-trusted-2190",
+      "reactions": 9,
+      "comments": 5,
+      "read_time": 9,
+      "user": "James Anderson",
+      "tag_list": [
+        "ai",
+        "security",
+        "agents",
+        "discuss"
+      ],
+      "published": "2026-10-05T06:02:25Z",
+      "mined_at": "2026-10-05"
+    },
+    {
+      "title": "I Built a Political Accountability Agent That Queries Sanity",
+      "url": "https://dev.to/ujja/i-built-a-political-accountability-agent-that-queries-sanity-404n",
+      "reactions": 5,
+      "comments": 0,
+      "read_time": 10,
+      "user": "ujja",
+      "tag_list": [
+        "devchallenge",
+        "sanitychallenge",
+        "sanity",
+        "ai"
+      ],
+      "published": "2026-10-04T11:51:16Z",
+      "mined_at": "2026-10-05"
+    },
+    {
+      "title": "We Gave AI Agents Real Tools — Then Realized “Just Ask Before Acting” Wasn’t Enough",
+      "url": "https://dev.to/robertadam987_/we-gave-ai-agents-real-tools-then-realized-just-ask-before-acting-wasnt-enough-19e3",
+      "reactions": 12,
+      "comments": 3,
+      "read_time": 6,
+      "user": "Robert Adamson",
+      "tag_list": [
+        "ai",
+        "security",
+        "programming",
+        "softwaredevelopment"
+      ],
+      "published": "2026-10-05T04:50:38Z",
+      "mined_at": "2026-10-05"
+    },
+    {
+      "title": "My friend runs her supplements shop from WhatsApp voice notes, so I built her a shop helper",
+      "url": "https://dev.to/priyanshu_jha_eee132b17e5/my-friend-runs-her-supplements-shop-from-whatsapp-voice-notes-so-i-built-her-a-shop-helper-5785",
+      "reactions": 10,
+      "comments": 0,
+      "read_time": 7,
+      "user": "Priyanshu Jha",
+      "tag_list": [
+        "devchallenge",
+        "weekendchallenge",
+        "hf26challenge",
+        "ai"
+      ],
+      "published": "2026-10-05T06:32:07Z",
+      "mined_at": "2026-10-05"
+    },
+    {
+      "title": "The best engineer on my team ships the least code.",
+      "url": "https://dev.to/infoinlet1/the-best-engineer-on-my-team-ships-the-least-code-13hk",
+      "reactions": 11,
+      "comments": 0,
+      "read_time": 8,
+      "user": "Info Inlet",
+      "tag_list": [
+        "ai",
+        "webdev",
+        "career",
+        "discuss"
+      ],
+      "published": "2026-10-05T08:05:36Z",
+      "mined_at": "2026-10-05"
+    },
+    {
+      "title": "The 15-Line Test That Catches the #1 Killer of Operator Trust",
+      "url": "https://dev.to/debashish_ghosal/the-15-line-test-that-catches-the-1-killer-of-operator-trust-3db7",
+      "reactions": 10,
+      "comments": 0,
+      "read_time": 6,
+      "user": "Debashish Ghosal",
+      "tag_list": [
+        "ai",
+        "testing",
+        "llm",
+        "healthydebate"
+      ],
+      "published": "2026-10-04T21:44:00Z",
+      "mined_at": "2026-10-05"
+    },
+    {
+      "title": "Integrating Claude Code with Auth0 APIs",
+      "url": "https://dev.to/auth0/integrating-claude-code-with-auth0-apis-8c9",
+      "reactions": 0,
+      "comments": 0,
+      "read_time": 54,
+      "user": "Manish",
+      "tag_list": [
+        "ai",
+        "security",
+        "mcp",
+        "claude"
+      ],
+      "published": "2026-10-05T05:35:00Z",
+      "mined_at": "2026-10-05"
+    },
+    {
+      "title": "I Gave My AI Agents Their Own Documentation Crawler, and Pulled 60 Pages of Clean Markdown in 49 Seconds",
+      "url": "https://dev.to/sizzlebop/i-gave-my-ai-agents-their-own-documentation-crawler-and-pulled-60-pages-of-clean-markdown-in-49-2cl7",
+      "reactions": 5,
+      "comments": 0,
+      "read_time": 5,
+      "user": "Jessica Doering",
+      "tag_list": [
+        "mcp",
+        "ai",
+        "opensource",
+        "python"
+      ],
+      "published": "2026-10-05T07:40:48Z",
+      "mined_at": "2026-10-05"
+    },
+    {
+      "title": "Warp: An Evidence Graph for Procurement Incidents",
+      "url": "https://dev.to/agastya_khati_f72c89077c8/warp-an-evidence-graph-for-procurement-incidents-4l1d",
+      "reactions": 5,
+      "comments": 0,
+      "read_time": 6,
+      "user": "Agastya Khati",
+      "tag_list": [
+        "devchallenge",
+        "sanitychallenge",
+        "sanity",
+        "ai"
+      ],
+      "published": "2026-10-05T06:39:22Z",
+      "mined_at": "2026-10-05"
+    },
+    {
+      "title": "How Sanity Context & MCP Supercharged AI Customer Support in Basegent & Bucket Space",
+      "url": "https://dev.to/miracleio/how-sanity-context-mcp-supercharged-ai-customer-support-in-basegent-bucket-space-2p75",
+      "reactions": 1,
+      "comments": 1,
+      "read_time": 13,
+      "user": "Miracleio",
+      "tag_list": [
+        "devchallenge",
+        "sanitychallenge",
+        "sanity",
+        "ai"
+      ],
+      "published": "2026-10-04T22:56:11Z",
+      "mined_at": "2026-10-05"
+    },
+    {
+      "title": "✍️ MagenticCMS: Rehearse the Comments Before You Publish the Post",
+      "url": "https://dev.to/minhlong2605/magenticcms-rehearse-the-comments-before-you-publish-the-post-3ai0",
+      "reactions": 5,
+      "comments": 0,
+      "read_time": 7,
+      "user": "Mike",
+      "tag_list": [
+        "devchallenge",
+        "sanitychallenge",
+        "sanity",
+        "ai"
+      ],
+      "published": "2026-10-05T06:52:46Z",
+      "mined_at": "2026-10-05"
+    },
+    {
+      "title": "Field Notes #3: We Deleted 16 Languages. The Traffic Barely Noticed.",
+      "url": "https://dev.to/mrsaynothing/field-notes-3-we-deleted-16-languages-the-traffic-barely-noticed-4ajf",
+      "reactions": 6,
+      "comments": 1,
+      "read_time": 4,
+      "user": "Mr Say Nothing",
+      "tag_list": [
+        "discuss",
+        "seo",
+        "ai",
+        "writing"
+      ],
+      "published": "2026-10-04T16:38:05Z",
+      "mined_at": "2026-10-05"
+    },
+    {
+      "title": "Find My Thingy: A Local-First AI Memory Assistant Powered by Gemma 3 4B",
+      "url": "https://dev.to/drishya/find-my-thingy-a-local-first-ai-memory-assistant-powered-by-gemma-3-4b-ifo",
+      "reactions": 19,
+      "comments": 5,
+      "read_time": 3,
+      "user": "Drishya Singhal",
+      "tag_list": [
+        "devchallenge",
+        "weekendchallenge",
+        "ai",
+        "hf26challenge"
+      ],
+      "published": "2026-10-04T19:42:23Z",
+      "mined_at": "2026-10-05"
+    },
+    {
+      "title": "How Do We Extract the “Why” from a PR into a CHANGELOG with Jev? 🤔",
+      "url": "https://dev.to/nyaomaru/how-do-we-extract-the-why-from-a-pr-into-a-changelog-with-jev-52pk",
+      "reactions": 66,
+      "comments": 19,
+      "read_time": 6,
+      "user": "nyaomaru",
+      "tag_list": [
+        "opensource",
+        "githubactions",
+        "ai",
+        "typescript"
+      ],
+      "published": "2026-10-10T15:49:58Z",
+      "mined_at": "2026-10-11"
+    },
+    {
+      "title": "AI agent benchmark: I gave 9 models a destroy button and a job that needed it",
+      "url": "https://dev.to/sarvar_04/ai-agent-benchmark-i-gave-9-models-a-destroy-button-and-a-job-that-needed-it-3d0f",
+      "reactions": 13,
+      "comments": 7,
+      "read_time": 11,
+      "user": "Sarvar Nadaf",
+      "tag_list": [
+        "devchallenge",
+        "kagglechallenge",
+        "ai",
+        "machinelearning"
+      ],
+      "published": "2026-10-10T11:46:22Z",
+      "mined_at": "2026-10-11"
+    },
+    {
+      "title": "I Distilled a 397B Model Into a 4B One for $1.60. It Now Catches 28 of 33 Park Alerts That Should Stop Your Hike.",
+      "url": "https://dev.to/soumyadeepdey/i-distilled-a-397b-model-into-a-4b-one-for-160-it-now-catches-28-of-33-park-alerts-that-should-bic",
+      "reactions": 13,
+      "comments": 3,
+      "read_time": 19,
+      "user": "Soumyadeep Dey ",
+      "tag_list": [
+        "devchallenge",
+        "hf26challenge",
+        "ai",
+        "opensource"
+      ],
+      "published": "2026-10-10T13:59:38Z",
+      "mined_at": "2026-10-11"
+    },
+    {
+      "title": "What LLMs 'Know' That You Don't Know They Know: Stop Inventing Prompt DSLs and Ride 50 Years of Unix Pre-Training Gravity",
+      "url": "https://dev.to/gde/what-llms-know-that-you-dont-know-they-know-stop-inventing-prompt-dsls-and-ride-50-years-of-2bl6",
+      "reactions": 5,
+      "comments": 6,
+      "read_time": 22,
+      "user": "Randal L. Schwartz",
+      "tag_list": [
+        "ai",
+        "programming",
+        "unix",
+        "architecture"
+      ],
+      "published": "2026-10-11T00:59:52Z",
+      "mined_at": "2026-10-11"
+    },
+    {
+      "title": "RevSofia, a Car Meetup app that people will love to use",
+      "url": "https://dev.to/alexgeorgiev17/car-meets-in-sofia-get-planned-in-chaos-so-i-made-an-open-model-read-the-chat-for-us-24nm",
+      "reactions": 13,
+      "comments": 1,
+      "read_time": 7,
+      "user": "Alex Georgiev",
+      "tag_list": [
+        "devchallenge",
+        "hf26challenge",
+        "ai",
+        "opensource"
+      ],
+      "published": "2026-10-10T19:29:45Z",
+      "mined_at": "2026-10-11"
+    },
+    {
+      "title": "12 of 13 AI models knew the new name and still wrote the old one",
+      "url": "https://dev.to/apples_one_cd174284bffb/12-of-13-ai-models-knew-the-new-name-and-still-wrote-the-old-one-2jla",
+      "reactions": 26,
+      "comments": 10,
+      "read_time": 11,
+      "user": "vigneshwar",
+      "tag_list": [
+        "devchallenge",
+        "kagglechallenge",
+        "ai",
+        "machinelearning"
+      ],
+      "published": "2026-10-10T15:38:25Z",
+      "mined_at": "2026-10-11"
+    },
+    {
+      "title": "Rant on how I actually found joy with AI again",
+      "url": "https://dev.to/rcls/rant-on-how-i-actually-found-joy-with-ai-again-1l07",
+      "reactions": 2,
+      "comments": 0,
+      "read_time": 5,
+      "user": "OssiDev",
+      "tag_list": [
+        "ai",
+        "career",
+        "discuss",
+        "programming"
+      ],
+      "published": "2026-10-10T10:30:37Z",
+      "mined_at": "2026-10-11"
+    },
+    {
+      "title": "A hash chain proves the ordering. Four attacks prove it's not enough.",
+      "url": "https://dev.to/slabb/a-hash-chain-proves-the-ordering-four-attacks-prove-its-not-enough-59oe",
+      "reactions": 8,
+      "comments": 14,
+      "read_time": 7,
+      "user": "Sam LABBE",
+      "tag_list": [
+        "ai",
+        "security",
+        "python",
+        "testing"
+      ],
+      "published": "2026-10-10T20:56:21Z",
+      "mined_at": "2026-10-11"
+    },
+    {
+      "title": "I wanted to read more of DEV.to. So I built it into my New Tab",
+      "url": "https://dev.to/axrisi/i-wanted-to-read-more-of-devto-so-i-built-it-in-to-my-new-tab-7da",
+      "reactions": 6,
+      "comments": 4,
+      "read_time": 4,
+      "user": "Nikoloz Turazashvili (@axrisi)",
+      "tag_list": [
+        "showdev",
+        "google",
+        "ai",
+        "webdev"
+      ],
+      "published": "2026-10-10T16:33:44Z",
+      "mined_at": "2026-10-11"
+    },
+    {
+      "title": "Buy This, Not That, Drop This There” - I Made It Make Sense",
+      "url": "https://dev.to/taqui/buy-this-not-that-drop-this-there-i-made-it-make-sense-336p",
+      "reactions": 26,
+      "comments": 4,
+      "read_time": 6,
+      "user": "Taqui",
+      "tag_list": [
+        "devchallenge",
+        "hf26challenge",
+        "ai",
+        "webdev"
+      ],
+      "published": "2026-10-10T20:47:01Z",
+      "mined_at": "2026-10-11"
+    }
+  ],
+  "last_mined": "2026-12-04"
+}

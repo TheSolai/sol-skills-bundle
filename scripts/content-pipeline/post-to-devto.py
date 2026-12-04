@@ -24,10 +24,49 @@ import argparse
 import time
 import urllib.request
 import urllib.error
+from pathlib import Path
 from devto_key import load_devto_key
 
 DEVTO_API = "https://dev.to/api/articles"
 DEFAULT_KEY = load_devto_key()
+
+# The shared dev.to tracker. devto-viral.py and devto-poster.py both read it to
+# decide what is still unposted, so anything published here must be recorded —
+# otherwise the post is re-selected and re-fails with "Canonical url has
+# already been taken" on every run.
+#
+# That is not hypothetical: "The Slow and Quiet Cognitive Atrophy of a Modern
+# Software Engineer" was published here on 2026-10-11 with its canonical set,
+# was never recorded, and devto-viral.py then retried it every single day
+# (2026-11-10, 2026-11-11) — burning one of its five daily publishing slots on
+# a post that could never succeed.
+TRACKER_FILE = Path("/Users/amre/Projects/sol-skills-bundle/logs/devto-posted.json")
+
+
+def record_in_tracker(slug: str, entry: dict) -> None:
+    """Merge an entry into the shared tracker, atomically.
+
+    Merges with whatever is on disk at write time rather than rewriting a
+    copy loaded earlier, so a concurrent devto-poster.py run (which writes the
+    same file) is never clobbered. Writes via a temp file + os.replace so a
+    reader never sees a half-written tracker.
+    """
+    merged = {}
+    try:
+        if TRACKER_FILE.exists():
+            on_disk = json.loads(TRACKER_FILE.read_text(encoding="utf-8"))
+            if isinstance(on_disk, dict):
+                merged = on_disk
+    except Exception:
+        merged = {}
+    merged[slug] = entry
+    TRACKER_FILE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = TRACKER_FILE.with_suffix(".json.tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(merged, f, indent=2, ensure_ascii=False)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, TRACKER_FILE)
 
 
 def load_post(path):
@@ -204,6 +243,16 @@ def main():
     if result:
         print(f"\n✅ Successfully posted!")
         print(f"   dev.to URL: {result.get('url')}")
+        # Record it so devto-viral.py / devto-poster.py don't treat it as
+        # unposted and try to publish it again (which fails with a 422).
+        slug = Path(args.post_file).stem
+        record_in_tracker(slug, {
+            "url": result.get("url", ""),
+            "id": result.get("id"),
+            "posted_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+            "canonical": args.canonical or "",
+        })
+        print(f"   Tracker: recorded {slug}")
 
 
 if __name__ == "__main__":

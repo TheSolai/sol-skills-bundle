@@ -307,8 +307,9 @@ def generate_commentary(stories):
 
     key = load_minimax_key()
     if not key:
-        print("[digest] No MiniMax key — using contextual fallback")
-        return None
+        # Not a dead end. The helper falls back to a local model when
+        # MiniMax is unreachable, so the digest can still be written.
+        print("[digest] No MiniMax key — falling back to a local model")
 
     prompt = (
         f"Here are the {len(stories)} AI stories that made this mid-week digest:\n\n"

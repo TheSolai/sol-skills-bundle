@@ -49,7 +49,9 @@ def llm_generate(prompt: str, system: str = "", max_tokens: int = 800) -> str | 
     """Generate text via MiniMax, or return None for template fallback."""
     key = _load_minimax_key()
     if not key:
-        return None
+        # Not a dead end. The helper falls back to a local model when
+        # MiniMax is unreachable, so the review can still be written.
+        print("[llm] No MiniMax key — falling back to a local model")
     full_prompt = (system + "\n\n" + prompt) if system else prompt
     try:
 
@@ -64,7 +66,7 @@ def llm_generate(prompt: str, system: str = "", max_tokens: int = 800) -> str | 
                 print(f"[llm] ⚠️ Truncated output detected — using template fallback")
                 return None
 
-            print(f"[llm] ✅ MiniMax")
+            print(f"[llm] ✅ Generated")
 
             return result
 

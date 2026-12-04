@@ -40,6 +40,16 @@ POST_HARD_TIMEOUT = 45  # seconds — cap per dev.to POST via subprocess
 # daily cron window. Previously hard-coded to 3, which silently deferred
 # the 4th-newest post to the next day's run.
 MAX_POSTS_PER_RUN = 5
+# How long to wait for GitHub Pages to finish deploying the day's content
+# before giving up on a canonical that 404s.
+#
+# Measured 2026-11-17: the deploy workflow ran 12:18:24 -> 12:21:35 (3m11s)
+# for a 5-post push. The viral engine checked at ~12:19:00 — about 2.5 minutes
+# too early — so every same-day canonical 404'd, all five candidates were
+# skipped, and the whole cross-post slot was lost with nothing published.
+# Six minutes gives >2x headroom on a measured 3m11s deploy.
+DEPLOY_WAIT_SECONDS = 360
+DEPLOY_POLL_SECONDS = 20
 
 TODAY = datetime.datetime.now(datetime.timezone.utc)
 DATE_STR = TODAY.strftime("%Y-%m-%d")
@@ -81,9 +91,10 @@ def llm_generate(prompt: str, system: str = "", max_tokens: int = 800) -> str:
     """
     candidates = load_minimax_key_candidates()
     if not candidates:
-        print("[llm] MiniMax key not found")
-        return None
-    for key in candidates:
+        # Not a dead end. The helper falls back to a local model when
+        # MiniMax is unreachable, so the post can still be written.
+        print("[llm] MiniMax key not found — falling back to a local model")
+    for key in (candidates or [""]):
         text = minimax_generate(
             prompt,
             api_key=key,
@@ -94,7 +105,7 @@ def llm_generate(prompt: str, system: str = "", max_tokens: int = 800) -> str:
             retries=3,
         )
         if text:
-            print("[llm] ✅ Generated via MiniMax")
+            print("[llm] ✅ Generated")
             return text
         print(f"[llm] MiniMax key rejected ({key[:6]}…) — trying next candidate")
     print("[llm] No LLM available")
@@ -138,6 +149,45 @@ def devto_post_article(article: dict) -> dict | None:
         '        print("OK|"+resp.read().decode("utf-8"))\n'
         'except urllib.error.HTTPError as e:\n'
         '    body = e.read().decode("utf-8", "replace")\n'
+        '    try:\n'
+        '        err = json.loads(body)\n'
+        '        err_msg = err.get("error","").lower()\n'
+        '        if e.code == 422 and "canonical" in err_msg:\n'
+        '            # The canonical URL is already on dev.to — usually posted by\n'
+        '            # devto-poster.py, which runs on its own schedule and writes\n'
+        '            # the SAME tracker file. Look up the existing article so the\n'
+        '            # caller can record it instead of failing forever. Without\n'
+        '            # this, the post stays in the unposted queue permanently and\n'
+        '            # burns one of the MAX_POSTS_PER_RUN slots every run.\n'
+        '            canonical = payload.get("article", {}).get("canonical_url", "")\n'
+        '            existing_url = ""\n'
+        '            existing_id = None\n'
+        '            try:\n'
+        '                # PAGINATE: /articles/me/published?per_page=100 returns only\n'
+        '                # the newest 100 articles. The account had 285+, and the\n'
+        '                # conflicting article can be any age — the one that caused\n'
+        '                # the daily 422 was published 2026-10-11, well outside the\n'
+        '                # first page. A single page therefore finds nothing and the\n'
+        '                # conflict is recorded with no URL. Walk the pages instead.\n'
+        '                for page in range(1, 8):\n'
+        '                    list_req = urllib.request.Request(\n'
+        '                        "https://dev.to/api/articles/me/published?per_page=100&page=%d" % page,\n'
+        '                        headers={"api-key": api_key, "User-Agent": "SolAI/1.0"})\n'
+        '                    with urllib.request.urlopen(list_req, timeout=15) as lr:\n'
+        '                        batch = json.loads(lr.read().decode("utf-8"))\n'
+        '                    if not batch:\n'
+        '                        break\n'
+        '                    for art in batch:\n'
+        '                        if (art.get("canonical_url") or "").rstrip("/") == canonical.rstrip("/"):\n'
+        '                            existing_url = art.get("url", "")\n'
+        '                            existing_id = art.get("id")\n'
+        '                            break\n'
+        '                    if existing_url or len(batch) < 100:\n'
+        '                        break\n'
+        '            except Exception: pass\n'
+        '            print("EXISTS|"+json.dumps({"code":e.code,"canonical":canonical,"url":existing_url,"id":existing_id}))\n'
+        '            sys.exit(0)\n'
+        '    except Exception: pass\n'
         '    print("HTTP_ERROR|"+json.dumps({"code":e.code,"body":body[:500]}))\n'
         'except Exception as e:\n'
         '    print("ERROR|"+json.dumps({"type":type(e).__name__,"msg":str(e)}))\n'
@@ -152,6 +202,11 @@ def devto_post_article(article: dict) -> dict | None:
         out_line = (result.stdout or "").strip().splitlines()[-1] if result.stdout else ""
         if out_line.startswith("OK|"):
             return json.loads(out_line[3:])
+        if out_line.startswith("EXISTS|"):
+            # The canonical is already on dev.to (published by devto-poster.py,
+            # which shares this tracker). Return it as a result so cross_post()
+            # can record it and stop retrying forever.
+            return json.loads(out_line[len("EXISTS|"):])
         if out_line.startswith("HTTP_ERROR|"):
             err = json.loads(out_line[len("HTTP_ERROR|"):])
             print(f"[devto] POST failed {err.get('code')}: {err.get('body', '')[:200]}")
@@ -186,6 +241,53 @@ def load_json(path: Path) -> list | dict:
 
 def save_json(path: Path, data):
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def save_tracker_atomically(path: Path, entries: dict):
+    """Write the shared dev.to tracker without clobbering other writers.
+
+    WHY: `logs/devto-posted.json` is written by TWO scheduled scripts —
+    devto-poster.py (cron 07:30) and this one (cron 10:00) — plus any manual
+    post-to-devto.py run. devto-poster.py writes it atomically (temp file +
+    os.replace) and merges on write; this script's plain write_text() did
+    neither.
+
+    Two failure modes followed from that:
+
+    1. A partial write. write_text() truncates the file and then writes it.
+       A reader (devto-poster.py's load_tracker, which does a bare json.load)
+       can see a truncated file and raise, and a crash mid-write leaves a
+       corrupt tracker that load_json() silently swallows as `{}` — which
+       makes EVERY post look unposted.
+
+    2. A lost update. This script held one in-memory copy of the tracker for
+       the whole run — up to 5 posts at 62s of rate-limit sleep each, so
+       several minutes — and rewrote that stale copy after each post. Any
+       entry devto-poster.py added in that window was silently deleted.
+
+    This merges the in-memory entries with whatever is on disk at write time
+    (disk wins for keys it has, since it is the more recent writer for its
+    own posts) and writes via a temp file + os.replace, so a reader never
+    sees a half-written tracker.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    merged = dict(entries)
+    try:
+        if path.exists():
+            on_disk = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(on_disk, dict):
+                # Disk entries not in our copy are newer than ours — keep them.
+                for k, v in on_disk.items():
+                    merged.setdefault(k, v)
+    except Exception:
+        pass
+    tmp = path.with_suffix(".json.tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(merged, f, indent=2, ensure_ascii=False)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+    return merged
 
 
 def sanitize_devto_tag(tag: str) -> str | None:
@@ -277,6 +379,46 @@ def canonical_is_live(url: str) -> bool:
             return r.status == 200
     except Exception:
         return False
+
+
+def wait_for_canonical_live(url: str, timeout: int = DEPLOY_WAIT_SECONDS,
+                            interval: int = DEPLOY_POLL_SECONDS) -> bool:
+    """Poll until the canonical resolves on the live site, or the timeout expires.
+
+    WHY: canonical_is_live() answers a yes/no question, but in the first few
+    minutes after a push a 404 usually means "GitHub Pages has not finished
+    deploying yet" rather than "this post was never published". Treating the
+    first answer as final threw away the entire day's cross-post slot —
+    that is exactly what happened on 2026-11-17.
+
+    Returns True if the canonical went live within the timeout.
+    """
+    deadline = time.time() + timeout
+    attempt = 0
+    while True:
+        attempt += 1
+        if canonical_is_live(url):
+            return True
+        remaining = deadline - time.time()
+        if remaining <= 0:
+            print(f"[devto-viral] Still not live after {timeout}s "
+                  f"({attempt} attempts): {url}")
+            return False
+        wait = min(interval, remaining)
+        print(f"[devto-viral] Not live yet, waiting {int(wait)}s "
+              f"(site deploy still in flight): {url}")
+        time.sleep(wait)
+
+
+def post_date(post_path: Path):
+    """The date encoded in a Jekyll post's filename (YYYY-MM-DD- prefix)."""
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})", post_path.stem)
+    if not m:
+        return None
+    try:
+        return datetime.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    except ValueError:
+        return None
 
 
 # ── 1. Mine dev.to for trending stories ───────────────────────────────────────
@@ -683,6 +825,95 @@ def get_unposted_blog_posts() -> list:
     return unposted[:MAX_POSTS_PER_RUN]
 
 
+# Keys that mark a leading block as YAML front matter rather than content.
+FRONT_MATTER_KEYS = ("title:", "tags:", "description:", "published:",
+                     "canonical_url:", "cover_image:", "series:", "date:")
+
+
+def strip_front_matter(body: str) -> str:
+    """Remove a leading YAML front matter block from a markdown body.
+
+    WHY: dev.to's API parses front matter out of body_markdown and lets it
+    OVERRIDE the article. Article#evaluate_markdown calls
+    evaluate_front_matter when a front matter block is present, and
+    evaluate_front_matter calls set_tag_list — which discards the tags we
+    sent and replaces them with the front matter's own. A model rewrite
+    that opens with "---" therefore silently overrides the tag list, the
+    title, the canonical_url and even the `published` flag.
+
+    When that front matter carries more than four tags, the API rejects the
+    post with HTTP 422 "Tag list exceed the maximum of 4 tags"
+    (Article::MAX_TAG_LIST_SIZE = 4). This happened on 2026-11-10: the
+    payload sent exactly 4 tags, but the LLM's body for the "Ask HN"
+    trending post opened with a front matter block listing more than 4, so
+    dev.to saw 5+ and refused the post.
+
+    Only strip a block that actually looks like front matter (it contains
+    at least one known key). Posts whose body merely contains a "---"
+    separator further down — every Trending post does — are left alone.
+    """
+    text = body.lstrip("\ufeff \t\r\n")
+    if not text.startswith("---"):
+        return body
+
+    lines = text.splitlines()
+    for i, line in enumerate(lines[1:], start=1):
+        if line.strip() in ("---", "..."):
+            block = "\n".join(lines[1:i])
+            if any(key in block for key in FRONT_MATTER_KEYS):
+                stripped = "\n".join(lines[i + 1:]).strip()
+                if stripped:
+                    print("[devto-viral] Stripped front matter from LLM body")
+                    return stripped
+            return body
+    return body
+
+
+# A leading status label the model sometimes writes before the prose.
+# Matched case-insensitively, optionally with a "Status:" prefix, and
+# optionally wrapped in markdown emphasis or a heading marker.
+STATUS_LINE_RE = re.compile(
+    r"^\s*(?:#{1,6}\s*)?(?:\*\*|__)?\s*(?:status\s*:\s*)?"
+    r"(published|draft|published\s*\(\s*not\s+draft\s*\))\s*(?:\*\*|__)?\s*[:\-—]?\s*$",
+    re.IGNORECASE,
+)
+
+
+def strip_status_line(body: str) -> str:
+    """Remove a leading "Published" / "Status: Published" line from a body.
+
+    WHY: the rewrite prompt used to instruct the model to "Mark it as
+    'published' (not 'draft')". The model took that as an instruction to
+    WRITE the label, and opened the article with a literal
+    "Published" or "Status: Published" line. That line is visible to every
+    reader as the first thing on the page, and it appeared on 10 of the 31
+    dev.to articles published since 2026-11-01 that were checked on
+    2026-11-11 (three of them published that very morning).
+
+    The `published` flag is set in the API payload, not in the body, so the
+    label was never needed — it was pure noise in front of the prose.
+
+    Only a leading label is removed, and only when the line consists of
+    nothing but that label: a body whose first line legitimately reads
+    "Published" as prose is untouched. A body that legitimately OPENS with
+    the word "Published" mid-sentence ("Published research shows...") is
+    also untouched, because the match requires the whole line to be the
+    label.
+    """
+    if not body:
+        return body
+    lines = body.lstrip("\ufeff \t\r\n").splitlines()
+    if not lines:
+        return body
+    if not STATUS_LINE_RE.match(lines[0]):
+        return body
+    rest = "\n".join(lines[1:]).strip()
+    if not rest:
+        return body
+    print("[devto-viral] Stripped leading status line from LLM body")
+    return rest
+
+
 def build_devto_article(post: dict, content: str) -> dict:
     """Build dev.to article payload from Jekyll post."""
 
@@ -700,7 +931,10 @@ def build_devto_article(post: dict, content: str) -> dict:
 - Has a compelling intro (different from the original — make it work for dev.to's audience)
 - Keeps the core content
 - Ends with a natural call-to-action pointing back to the original: "This was first published on Sol AI — https://thesolai.github.io"
-- Mark it as "published" (not "draft")
+- Starts directly with the first sentence of the article body. Do NOT write any
+  status label, heading, or preamble such as "Published", "Status: Published",
+  "Draft", or "Title:" before the content — the post is already published and
+  the reader should land straight in the prose.
 
 Original title: {post['title']}
 Original body:
@@ -713,6 +947,13 @@ Return the new body as plain text (not markdown within markdown)."""
         # LLM unavailable — use stripped original body
         new_body = body
         print("[devto-viral] LLM unavailable — using original body for cross-post")
+    else:
+        # A model rewrite may open with front matter, which dev.to would let
+        # override our tags, title and canonical_url. See strip_front_matter().
+        new_body = strip_front_matter(new_body)
+        # A model rewrite may open with a literal "Published" label. See
+        # strip_status_line().
+        new_body = strip_status_line(new_body)
 
     devto_tags = [t.strip() for t in post["tags"] if t.strip()]
     # Map some tags
@@ -751,6 +992,29 @@ def cross_post():
     if not unposted:
         print("[devto-viral] Nothing to cross-post.")
         return
+
+    # A canonical that 404s would point dev.to at a dead page — but during the
+    # first minutes after a push, a 404 usually means the site deploy is still
+    # in flight, not that the post was never published. On 2026-11-17 this
+    # engine checked 2.5 minutes before the deploy finished and skipped all
+    # five candidates, losing the whole slot.
+    #
+    # So wait ONCE, for the newest candidate, before spending the slot on
+    # skips. Only fresh posts qualify: an old post that was never deployed is
+    # a different problem and must not stall the run for six minutes.
+    newest = unposted[0]
+    newest_canonical = jekyll_canonical(newest["path"])
+    newest_date = post_date(newest["path"])
+    fresh = (newest_date is not None
+             and abs((TODAY.date() - newest_date).days) <= 1)
+    if newest_canonical and fresh and not canonical_is_live(newest_canonical):
+        print(f"[devto-viral] Newest post is not live yet — waiting up to "
+              f"{DEPLOY_WAIT_SECONDS}s for the site deploy: {newest_canonical}")
+        if wait_for_canonical_live(newest_canonical):
+            print("[devto-viral] Site deploy finished — proceeding with cross-posts.")
+        else:
+            print(f"[devto-viral] Deploy did not finish in time; "
+                  f"proceeding and skipping canonicals that are still 404.")
 
     # The shared tracker is a dict keyed by local slug (same format
     # devto-poster.py writes). Merge into it — never replace it. The old
@@ -798,8 +1062,32 @@ def cross_post():
                 "canonical": canonical or "",
             }
             # Persist after every post so a later failure can't lose this one.
-            save_json(POSTED_FILE, tracker)
+            tracker = save_tracker_atomically(POSTED_FILE, tracker)
             print(f"[devto-viral] Posted: {result['url']}")
+        elif result and result.get("code") == 422 and result.get("canonical"):
+            # The canonical is already on dev.to — another script (devto-poster.py)
+            # posted it and shares this tracker, but the entry never landed here.
+            # Record it so it stops being retried forever.
+            #
+            # Before this, a 422 was treated as a plain failure: the post stayed
+            # in the unposted queue permanently and consumed one of the
+            # MAX_POSTS_PER_RUN slots on EVERY run. The "Slow and Quiet Cognitive
+            # Atrophy" post did exactly that on 2026-11-10 and 2026-11-11 — it is
+            # live on dev.to (published 2026-10-11) but was missing from the
+            # tracker, so it was re-selected and re-failed every single day.
+            existing_url = result.get("url") or ""
+            tracker[post["path"].stem] = {
+                "url": existing_url,
+                "id": result.get("id"),
+                "posted_at": datetime.datetime.now().isoformat(),
+                "canonical": canonical or "",
+                "note": "already-on-devto",
+            }
+            tracker = save_tracker_atomically(POSTED_FILE, tracker)
+            print(
+                f"[devto-viral] Already on dev.to (canonical conflict) — recorded: "
+                f"{existing_url or result.get('canonical')}"
+            )
         else:
             print(f"[devto-viral] Failed to post: {post['title']}")
             continue
@@ -809,7 +1097,7 @@ def cross_post():
         if post is not unposted[-1]:
             import time; time.sleep(62)
 
-    save_json(POSTED_FILE, tracker)
+    save_tracker_atomically(POSTED_FILE, tracker)
 
 
 # ── Main ─────────────────────────────────────────────────────────────────────

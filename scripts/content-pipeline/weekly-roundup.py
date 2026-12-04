@@ -249,8 +249,9 @@ def generate_sol_take(stories):
 
     key = load_minimax_key()
     if not key:
-        print("[take] No MiniMax key — using contextual fallback")
-        return None
+        # Not a dead end. The helper falls back to a local model when
+        # MiniMax is unreachable, so the roundup can still be written.
+        print("[take] No MiniMax key — falling back to a local model")
 
     prompt = (
         f"Here are the {len(stories)} AI stories that made this week's roundup "
